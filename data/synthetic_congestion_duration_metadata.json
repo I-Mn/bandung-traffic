@@ -1,0 +1,32 @@
+{
+    "source": "synthetic_traffic_multi_horizon_training.csv",
+    "is_synthetic": true,
+    "start_threshold": 0.8,
+    "recovery_threshold": 0.85,
+    "max_gap_minutes": 20,
+    "completed_episodes": 230,
+    "censored_episodes": 0,
+    "training_observations": 2605,
+    "number_of_segments": 5,
+    "target": "remaining_duration_minutes",
+    "features": [
+        "segment_id",
+        "current_speed_ratio",
+        "current_speed",
+        "free_flow_speed",
+        "elapsed_congestion_minutes",
+        "speed_ratio_change_15m",
+        "speed_ratio_change_30m",
+        "has_15m_history",
+        "has_30m_history",
+        "hour_sin",
+        "hour_cos",
+        "day_of_week_sin",
+        "day_of_week_cos",
+        "is_weekend",
+        "temperature",
+        "humidity",
+        "precipitation",
+        "wind_speed"
+    ]
+}

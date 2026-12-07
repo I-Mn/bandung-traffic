@@ -1,0 +1,155 @@
+{
+    "model": "RandomForestRegressor",
+    "target": "remaining_duration_minutes",
+    "features": [
+        "segment_id",
+        "current_speed_ratio",
+        "current_speed",
+        "free_flow_speed",
+        "elapsed_congestion_minutes",
+        "speed_ratio_change_15m",
+        "speed_ratio_change_30m",
+        "has_15m_history",
+        "has_30m_history",
+        "hour_sin",
+        "hour_cos",
+        "day_of_week_sin",
+        "day_of_week_cos",
+        "is_weekend",
+        "temperature",
+        "humidity",
+        "precipitation",
+        "wind_speed"
+    ],
+    "training_source": "synthetic_congestion_duration_training.csv",
+    "synthetic_training_data": true,
+    "start_threshold": 0.8,
+    "recovery_threshold": 0.85,
+    "split_method": "Chronological episode-level split",
+    "cutoff": "2026-01-27T00:00:00+00:00",
+    "training_rows": 2094,
+    "testing_rows": 458,
+    "training_episodes": 184,
+    "testing_episodes": 41,
+    "excluded_boundary_episodes": 5,
+    "metrics": {
+        "global_median": {
+            "MAE": 55.54585152838428,
+            "RMSE": 68.38035801635887,
+            "R2": -0.00169950788722395,
+            "mae_improvement_percent": 49.93595734932575
+        },
+        "road_duration_baseline": {
+            "MAE": 42.44541484716157,
+            "RMSE": 59.36412506706526,
+            "R2": 0.24504187646259712,
+            "mae_improvement_percent": 34.48409233368554
+        },
+        "random_forest": {
+            "MAE": 27.808498799850504,
+            "RMSE": 35.110816577347904,
+            "R2": 0.7359071885834825
+        }
+    },
+    "episode_balanced_metrics": {
+        "random_forest_MAE": 31.267970634162317,
+        "road_baseline_MAE": 49.43446670199719,
+        "number_of_episodes": 41
+    },
+    "per_road": {
+        "amir_machmud": {
+            "testing_observations": 94,
+            "testing_episodes": 8,
+            "random_forest": {
+                "MAE": 17.875584967448333,
+                "RMSE": 21.555305257065672,
+                "R2": 0.8868842849373948
+            },
+            "road_duration_baseline": {
+                "MAE": 32.234042553191486,
+                "RMSE": 47.82364544688942,
+                "R2": 0.4431990775468201
+            }
+        },
+        "buahbatu": {
+            "testing_observations": 71,
+            "testing_episodes": 6,
+            "random_forest": {
+                "MAE": 38.54727723084702,
+                "RMSE": 45.72112336404631,
+                "R2": 0.6060402425433926
+            },
+            "road_duration_baseline": {
+                "MAE": 56.61971830985915,
+                "RMSE": 68.29925865186507,
+                "R2": 0.1208761629178513
+            }
+        },
+        "cibiru": {
+            "testing_observations": 94,
+            "testing_episodes": 10,
+            "random_forest": {
+                "MAE": 27.09913803063072,
+                "RMSE": 35.620421709943486,
+                "R2": 0.7752560655528008
+            },
+            "road_duration_baseline": {
+                "MAE": 55.37234042553192,
+                "RMSE": 76.87548650598521,
+                "R2": -0.04680459521264346
+            }
+        },
+        "djunjunan": {
+            "testing_observations": 96,
+            "testing_episodes": 7,
+            "random_forest": {
+                "MAE": 30.84313715960688,
+                "RMSE": 36.69662726402337,
+                "R2": 0.7129793790242329
+            },
+            "road_duration_baseline": {
+                "MAE": 32.03125,
+                "RMSE": 47.80330793993236,
+                "R2": 0.5129464657397386
+            }
+        },
+        "setiabudi": {
+            "testing_observations": 103,
+            "testing_episodes": 10,
+            "random_forest": {
+                "MAE": 27.29000619223009,
+                "RMSE": 34.692398622225085,
+                "R2": 0.6696319031081528
+            },
+            "road_duration_baseline": {
+                "MAE": 39.90291262135922,
+                "RMSE": 53.33080495624976,
+                "R2": 0.2192972242921013
+            }
+        }
+    },
+    "feature_importance": {
+        "numeric__elapsed_congestion_minutes": 0.2523639877398626,
+        "numeric__temperature": 0.16430465505552533,
+        "numeric__hour_sin": 0.1406779035187202,
+        "numeric__hour_cos": 0.11703189921792091,
+        "numeric__current_speed_ratio": 0.1114872505054719,
+        "numeric__speed_ratio_change_30m": 0.046980520205101184,
+        "numeric__current_speed": 0.03446800069587895,
+        "numeric__humidity": 0.027416520155205355,
+        "numeric__day_of_week_sin": 0.02402399714003871,
+        "numeric__wind_speed": 0.02051466017793368,
+        "numeric__speed_ratio_change_15m": 0.019814181119486844,
+        "numeric__is_weekend": 0.008582605450175317,
+        "numeric__free_flow_speed": 0.008267073307743778,
+        "numeric__day_of_week_cos": 0.006689391689159355,
+        "numeric__precipitation": 0.005562601651857297,
+        "categorical__segment_id_setiabudi": 0.003915851399799733,
+        "categorical__segment_id_cibiru": 0.0030786022878753426,
+        "categorical__segment_id_djunjunan": 0.002795946617296773,
+        "categorical__segment_id_amir_machmud": 0.0010427549958698138,
+        "categorical__segment_id_buahbatu": 0.0009815970690769807,
+        "numeric__has_15m_history": 0.0,
+        "numeric__has_30m_history": 0.0
+    }
+}
