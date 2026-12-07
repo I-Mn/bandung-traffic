@@ -1,0 +1,24 @@
+{
+    "dataset_type": "synthetic",
+    "random_seed": 20261208,
+    "start_date": "2026-01-01",
+    "end_date": "2027-12-31",
+    "timezone": "Asia/Jakarta",
+    "sampling_interval": "1 hour",
+    "segments": 5,
+    "timestamps": 17520,
+    "total_observations": 87600,
+    "holiday_records": 51,
+    "synthetic_event_records": 36,
+    "target": "target_speed_ratio",
+    "weather_type": "synthetic",
+    "event_type": "synthetic",
+    "school_holidays_included": false,
+    "limitations": [
+        "Traffic observations are simulated.",
+        "Weather observations are simulated.",
+        "Local event scenarios are simulated.",
+        "Holiday dates are loaded from the official calendar file.",
+        "Model performance does not establish real-world forecasting accuracy."
+    ]
+}

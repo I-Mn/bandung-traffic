@@ -1,0 +1,45 @@
+{
+    "dataset_type": "synthetic",
+    "random_seed": 42,
+    "simulation_days": 28,
+    "interval_minutes": 15,
+    "prediction_horizons_minutes": [
+        15,
+        30,
+        45,
+        60,
+        75,
+        90,
+        105,
+        120,
+        135,
+        150,
+        165,
+        180
+    ],
+    "maximum_prediction_horizon_minutes": 180,
+    "number_of_segments": 5,
+    "total_observations": 13380,
+    "synthetic_start": "2026-01-05 00:00:00+07:00",
+    "synthetic_end": "2026-02-01 23:45:00+07:00",
+    "targets": [
+        "target_speed_ratio_15m",
+        "target_speed_ratio_30m",
+        "target_speed_ratio_45m",
+        "target_speed_ratio_60m",
+        "target_speed_ratio_75m",
+        "target_speed_ratio_90m",
+        "target_speed_ratio_105m",
+        "target_speed_ratio_120m",
+        "target_speed_ratio_135m",
+        "target_speed_ratio_150m",
+        "target_speed_ratio_165m",
+        "target_speed_ratio_180m"
+    ],
+    "limitations": [
+        "Traffic data is simulated, not measured.",
+        "Weather data is simulated.",
+        "Traffic patterns are based on assumptions.",
+        "Model performance on this dataset does not establish real-world accuracy."
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "dataset_type": "synthetic",
+    "random_seed": 42,
+    "simulation_days": 28,
+    "interval_minutes": 15,
+    "prediction_horizon_minutes": 60,
+    "number_of_segments": 5,
+    "total_observations": 13420,
+    "synthetic_start": "2026-01-05 00:00:00+07:00",
+    "synthetic_end": "2026-02-01 23:45:00+07:00",
+    "target": "target_speed_ratio_60m",
+    "limitations": [
+        "Traffic data is simulated, not measured.",
+        "Weather data is simulated.",
+        "Traffic patterns are based on assumptions.",
+        "Model performance on this dataset does not establish real-world accuracy."
+    ]
+}

@@ -1,0 +1,320 @@
+{
+    "dataset": "synthetic_date_training.csv",
+    "dataset_type": "synthetic",
+    "training_period_start": "2025-12-31 17:00:00+00:00",
+    "training_period_end": "2027-08-07 16:00:00+00:00",
+    "test_start": "2027-08-07 17:00:00+00:00",
+    "training_rows": 70080,
+    "testing_rows": 17520,
+    "number_of_segments": 5,
+    "features": [
+        "segment_id",
+        "free_flow_speed",
+        "hour_sin",
+        "hour_cos",
+        "day_of_week_sin",
+        "day_of_week_cos",
+        "month_sin",
+        "month_cos",
+        "is_weekend",
+        "is_national_holiday",
+        "is_joint_leave",
+        "is_pre_holiday",
+        "is_post_holiday",
+        "is_long_weekend",
+        "temperature",
+        "humidity",
+        "precipitation",
+        "rain_probability",
+        "wind_speed",
+        "event_nearby",
+        "event_scale",
+        "event_distance_km",
+        "event_impact"
+    ],
+    "target": "target_speed_ratio",
+    "baseline_description": "Historical average by road, hour, weekend, national holiday and joint leave.",
+    "models": {
+        "typical_day": {
+            "MAE": 0.03538671240041823,
+            "RMSE": 0.04475765371578426,
+            "R2": 0.7781125734933164
+        },
+        "random_forest": {
+            "MAE": 0.030375704101934242,
+            "RMSE": 0.037896569748863615,
+            "R2": 0.8409264872291442
+        }
+    },
+    "mae_improvement_percent": 14.160705978509498,
+    "per_segment": {
+        "amir_machmud": {
+            "typical_day": {
+                "MAE": 0.03498765919328096,
+                "RMSE": 0.04447667085827785,
+                "R2": 0.7810859171415403
+            },
+            "random_forest": {
+                "MAE": 0.029301883633365482,
+                "RMSE": 0.036813196274422554,
+                "R2": 0.8500259191120444
+            }
+        },
+        "buahbatu": {
+            "typical_day": {
+                "MAE": 0.03543146523883798,
+                "RMSE": 0.044589703478506895,
+                "R2": 0.7740730580420472
+            },
+            "random_forest": {
+                "MAE": 0.030776267055364757,
+                "RMSE": 0.0380711196439921,
+                "R2": 0.8353013065547075
+            }
+        },
+        "cibiru": {
+            "typical_day": {
+                "MAE": 0.03574206131002119,
+                "RMSE": 0.04513165168246407,
+                "R2": 0.7896087175014996
+            },
+            "random_forest": {
+                "MAE": 0.030734882044086424,
+                "RMSE": 0.03824588531305524,
+                "R2": 0.8489103474744196
+            }
+        },
+        "djunjunan": {
+            "typical_day": {
+                "MAE": 0.03602056585370938,
+                "RMSE": 0.045378969491034864,
+                "R2": 0.7728691103684869
+            },
+            "random_forest": {
+                "MAE": 0.030907291098778027,
+                "RMSE": 0.03864342528668754,
+                "R2": 0.835290680644137
+            }
+        },
+        "setiabudi": {
+            "typical_day": {
+                "MAE": 0.03475181040624161,
+                "RMSE": 0.04420073605855444,
+                "R2": 0.7716202643819072
+            },
+            "random_forest": {
+                "MAE": 0.030158196678076517,
+                "RMSE": 0.03768376787821154,
+                "R2": 0.8340003383869581
+            }
+        }
+    },
+    "per_condition": {
+        "is_weekend": {
+            "0": {
+                "observations": 12600,
+                "typical_day": {
+                    "MAE": 0.035362075078714576,
+                    "RMSE": 0.04467181562113771,
+                    "R2": 0.8053456790663673
+                },
+                "random_forest": {
+                    "MAE": 0.030295102162924498,
+                    "RMSE": 0.037747960596589754,
+                    "R2": 0.8610099130866125
+                }
+            },
+            "1": {
+                "observations": 4920,
+                "typical_day": {
+                    "MAE": 0.03544980798039099,
+                    "RMSE": 0.04497673599556459,
+                    "R2": 0.5797275470126865
+                },
+                "random_forest": {
+                    "MAE": 0.03058212370183726,
+                    "RMSE": 0.03827452322383045,
+                    "R2": 0.6956490696231957
+                }
+            }
+        },
+        "is_national_holiday": {
+            "0": {
+                "observations": 17040,
+                "typical_day": {
+                    "MAE": 0.03530628348854331,
+                    "RMSE": 0.04465246457801775,
+                    "R2": 0.7770125210698823
+                },
+                "random_forest": {
+                    "MAE": 0.030299826581795343,
+                    "RMSE": 0.03778558529515892,
+                    "R2": 0.8403231649872058
+                }
+            },
+            "1": {
+                "observations": 480,
+                "typical_day": {
+                    "MAE": 0.0382419387719778,
+                    "RMSE": 0.04834381156414911,
+                    "R2": 0.8060965644344064
+                },
+                "random_forest": {
+                    "MAE": 0.033069356066865035,
+                    "RMSE": 0.04164533301815791,
+                    "R2": 0.8561080806426702
+                }
+            }
+        },
+        "is_joint_leave": {
+            "0": {
+                "observations": 17400,
+                "typical_day": {
+                    "MAE": 0.035322808381486444,
+                    "RMSE": 0.04468126667706939,
+                    "R2": 0.7795220438859685
+                },
+                "random_forest": {
+                    "MAE": 0.030335400113939537,
+                    "RMSE": 0.037842162315441345,
+                    "R2": 0.841851124016031
+                }
+            },
+            "1": {
+                "observations": 120,
+                "typical_day": {
+                    "MAE": 0.04465279514552742,
+                    "RMSE": 0.05471639458122674,
+                    "R2": 0.3936850143544385
+                },
+                "random_forest": {
+                    "MAE": 0.036219782361166006,
+                    "RMSE": 0.04509610572943582,
+                    "R2": 0.5881477557047583
+                }
+            }
+        },
+        "is_pre_holiday": {
+            "0": {
+                "observations": 16920,
+                "typical_day": {
+                    "MAE": 0.03522030088544746,
+                    "RMSE": 0.044572315361556154,
+                    "R2": 0.7800481229859191
+                },
+                "random_forest": {
+                    "MAE": 0.03023818931747069,
+                    "RMSE": 0.0377212374392419,
+                    "R2": 0.8424678697741941
+                }
+            },
+            "1": {
+                "observations": 600,
+                "typical_day": {
+                    "MAE": 0.04007951712259361,
+                    "RMSE": 0.04970044632284144,
+                    "R2": 0.7225086250363753
+                },
+                "random_forest": {
+                    "MAE": 0.03425362102380646,
+                    "RMSE": 0.04254447674617728,
+                    "R2": 0.796663527790477
+                }
+            }
+        },
+        "is_long_weekend": {
+            "0": {
+                "observations": 17040,
+                "typical_day": {
+                    "MAE": 0.035277313247183195,
+                    "RMSE": 0.04462067218482671,
+                    "R2": 0.7773049201153036
+                },
+                "random_forest": {
+                    "MAE": 0.030243053903544637,
+                    "RMSE": 0.03771045552685387,
+                    "R2": 0.840939639529829
+                }
+            },
+            "1": {
+                "observations": 480,
+                "typical_day": {
+                    "MAE": 0.03927038234026184,
+                    "RMSE": 0.04937489699402239,
+                    "R2": 0.7981094712272934
+                },
+                "random_forest": {
+                    "MAE": 0.035084786144765165,
+                    "RMSE": 0.0439964744512837,
+                    "R2": 0.8396978697152981
+                }
+            }
+        },
+        "event_nearby": {
+            "0": {
+                "observations": 17468,
+                "typical_day": {
+                    "MAE": 0.03538044510472204,
+                    "RMSE": 0.04475439231810022,
+                    "R2": 0.7779366070898709
+                },
+                "random_forest": {
+                    "MAE": 0.030381672721845027,
+                    "RMSE": 0.037900866225366016,
+                    "R2": 0.8407410259246129
+                }
+            },
+            "1": {
+                "observations": 52,
+                "typical_day": {
+                    "MAE": 0.03749204165466981,
+                    "RMSE": 0.04584010319803648,
+                    "R2": 0.7587823264864791
+                },
+                "random_forest": {
+                    "MAE": 0.028370706936519278,
+                    "RMSE": 0.03642461599482618,
+                    "R2": 0.847697190412509
+                }
+            }
+        }
+    },
+    "feature_importance": {
+        "numeric__hour_cos": 0.40818878769088013,
+        "numeric__day_of_week_sin": 0.12801353146287495,
+        "numeric__hour_sin": 0.10511038279976982,
+        "numeric__precipitation": 0.08323192185712122,
+        "numeric__is_weekend": 0.07344866664203069,
+        "numeric__is_national_holiday": 0.05773029465749365,
+        "numeric__is_joint_leave": 0.03224325385908222,
+        "segment__segment_id_setiabudi": 0.026694818815976854,
+        "numeric__temperature": 0.015137916894077586,
+        "numeric__humidity": 0.014215395656004161,
+        "numeric__wind_speed": 0.014177467950666309,
+        "numeric__rain_probability": 0.013132614667411982,
+        "numeric__free_flow_speed": 0.007129182859473947,
+        "numeric__month_sin": 0.0037771051464921693,
+        "segment__segment_id_cibiru": 0.0035949860885730093,
+        "numeric__month_cos": 0.0032793749950837904,
+        "numeric__day_of_week_cos": 0.0027623276454176,
+        "segment__segment_id_amir_machmud": 0.0020392392032704404,
+        "segment__segment_id_buahbatu": 0.0015752621186697184,
+        "numeric__is_long_weekend": 0.0014827006621076042,
+        "segment__segment_id_djunjunan": 0.0012413078767986496,
+        "numeric__is_post_holiday": 0.0005614819589364858,
+        "numeric__is_pre_holiday": 0.0005059253759811127,
+        "numeric__event_impact": 0.0003520016743594259,
+        "numeric__event_distance_km": 0.00033353077597249846,
+        "numeric__event_scale": 2.653561684698405e-05,
+        "numeric__event_nearby": 1.39850486268686e-05
+    },
+    "trained_at": "2026-12-08T01:31:30.376929+07:00",
+    "limitations": [
+        "Traffic observations are synthetic.",
+        "Weather observations are synthetic.",
+        "Local event scenarios are synthetic.",
+        "School holiday features are not included.",
+        "Evaluation represents simulated conditions only.",
+        "Real-world traffic validation remains necessary."
+    ]
+}

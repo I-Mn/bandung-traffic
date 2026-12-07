@@ -1,0 +1,123 @@
+{
+    "dataset": "synthetic_traffic_training.csv",
+    "dataset_type": "synthetic",
+    "prediction_horizon_minutes": 60,
+    "split_method": "chronological",
+    "test_start": "2026-01-27 01:45:00+00:00",
+    "training_rows": 10715,
+    "testing_rows": 2685,
+    "features": [
+        "segment_id",
+        "free_flow_speed",
+        "current_speed",
+        "current_speed_ratio",
+        "hour_sin",
+        "hour_cos",
+        "day_of_week_sin",
+        "day_of_week_cos",
+        "is_weekend",
+        "temperature",
+        "humidity",
+        "precipitation",
+        "wind_speed"
+    ],
+    "target": "target_speed_ratio_60m",
+    "models": {
+        "persistence": {
+            "MAE": 0.05278872253285148,
+            "RMSE": 0.07265595133551,
+            "R2": 0.42656030248929167
+        },
+        "random_forest": {
+            "MAE": 0.03613342684150679,
+            "RMSE": 0.04654182319534892,
+            "R2": 0.7646944605470135
+        }
+    },
+    "per_segment": {
+        "amir_machmud": {
+            "persistence": {
+                "MAE": 0.053608477629456905,
+                "RMSE": 0.0739769291090471,
+                "R2": 0.4781812174116984
+            },
+            "random_forest": {
+                "MAE": 0.03583082534645454,
+                "RMSE": 0.046422417169325006,
+                "R2": 0.7945138246071333
+            }
+        },
+        "buahbatu": {
+            "persistence": {
+                "MAE": 0.05095372087655591,
+                "RMSE": 0.07045883086506662,
+                "R2": 0.4093215400311223
+            },
+            "random_forest": {
+                "MAE": 0.03437582373023752,
+                "RMSE": 0.04354423233272941,
+                "R2": 0.7743987270724468
+            }
+        },
+        "cibiru": {
+            "persistence": {
+                "MAE": 0.05258871993517898,
+                "RMSE": 0.07431749906209847,
+                "R2": 0.4056879738828588
+            },
+            "random_forest": {
+                "MAE": 0.037466250199929656,
+                "RMSE": 0.04913623440365987,
+                "R2": 0.74020183000101
+            }
+        },
+        "djunjunan": {
+            "persistence": {
+                "MAE": 0.05312449726465918,
+                "RMSE": 0.07198873616681292,
+                "R2": 0.4670784573962413
+            },
+            "random_forest": {
+                "MAE": 0.035771450540004336,
+                "RMSE": 0.045695207004315015,
+                "R2": 0.7852785278062335
+            }
+        },
+        "setiabudi": {
+            "persistence": {
+                "MAE": 0.05366819695840643,
+                "RMSE": 0.07247023273953897,
+                "R2": 0.3431666212760861
+            },
+            "random_forest": {
+                "MAE": 0.0372227843909079,
+                "RMSE": 0.04771943075841778,
+                "R2": 0.7152089012871543
+            }
+        }
+    },
+    "feature_importance": {
+        "numeric__current_speed_ratio": 0.5662871661650759,
+        "numeric__hour_cos": 0.17634900514211943,
+        "numeric__hour_sin": 0.08754325521809105,
+        "numeric__temperature": 0.03648644249380049,
+        "numeric__day_of_week_sin": 0.036421202870865886,
+        "numeric__is_weekend": 0.023354964758547734,
+        "numeric__current_speed": 0.019069584664314663,
+        "numeric__humidity": 0.01701717426326064,
+        "numeric__wind_speed": 0.01627206979667437,
+        "segment__segment_id_setiabudi": 0.0067155400992128566,
+        "numeric__day_of_week_cos": 0.005382596535237228,
+        "numeric__free_flow_speed": 0.003099290783365115,
+        "segment__segment_id_cibiru": 0.0022997607028186168,
+        "segment__segment_id_amir_machmud": 0.0018897967335070342,
+        "numeric__precipitation": 0.0008043299115358339,
+        "segment__segment_id_buahbatu": 0.0005091663116115236,
+        "segment__segment_id_djunjunan": 0.0004986535499617402
+    },
+    "limitations": [
+        "Evaluation uses synthetic test observations.",
+        "Metrics do not establish real-world accuracy.",
+        "Real historical traffic validation is still required."
+    ]
+}

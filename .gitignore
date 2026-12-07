@@ -1,0 +1,39 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs
+logs/
+*.log
+
+# Local traffic collection
+data/traffic_snapshots.csv
+data/traffic_pilot_observations.csv
+data/traffic_observations.csv
+
+# Trained model binaries
+models/*.joblib
+
+# Generated test predictions
+data/*test_predictions.csv
+
+# Backups and temporary files
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+
+@'
+
+# Local backups and legacy artifacts
+*_backup.py
+traffic_nb.zip
+'@ | Add-Content .gitignore
