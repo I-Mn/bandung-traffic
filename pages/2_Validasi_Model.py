@@ -715,3 +715,60 @@ st.caption(
     "Bandung Raya Traffic Forecasting · Model validation · "
     "Seluruh hasil evaluasi model saat ini berbasis data sintetis."
 )
+
+
+# --- TELEMETRY_PROBE_AUDIT_SECTION ---
+st.divider()
+st.header("Audit Telemetri Aktual & Cakupan Probe GPS (16 Koridor)")
+st.caption(
+    "Evaluasi kualitas data observasi riil dari TomTom Flow Segment API (distribusi speed ratio, varians antar-waktu, dan deteksi baseline statis)."
+)
+
+_snap_file = Path(__file__).resolve().parent.parent / "data" / "traffic_snapshots.csv"
+if _snap_file.exists():
+    _snap_df = pd.read_csv(_snap_file)
+    if not _snap_df.empty and "segment_id" in _snap_df.columns and "speed_ratio" in _snap_df.columns:
+        _snap_df["speed_ratio"] = pd.to_numeric(_snap_df["speed_ratio"], errors="coerce")
+        _snap_df["current_speed"] = pd.to_numeric(_snap_df.get("current_speed"), errors="coerce")
+        _valid_snap = _snap_df.dropna(subset=["speed_ratio"])
+
+        if not _valid_snap.empty:
+            from scripts.road_profiles_16 import build_16_road_profiles as _build_profiles
+            _profs = _build_profiles()
+            _audit_rows = []
+            for _sid, _p in _profs.items():
+                _sub = _valid_snap[_valid_snap["segment_id"] == _sid]
+                if _sub.empty:
+                    continue
+                _std = float(_sub["speed_ratio"].std()) if len(_sub) > 1 else 0.0
+                _status = "Dinamis (Probe Aktif)" if _std >= 1e-6 else "Baseline Statis (Minim Probe)"
+                _audit_rows.append({
+                    "Segment ID": _sid,
+                    "Koridor": _p["name"],
+                    "Wilayah": _p.get("municipality", "-"),
+                    "Tipe Telemetri": _status,
+                    "Sampel": int(len(_sub)),
+                    "Mean Speed Ratio": round(float(_sub["speed_ratio"].mean()), 4),
+                    "Std Speed Ratio": round(_std, 4),
+                    "Min Speed Ratio": round(float(_sub["speed_ratio"].min()), 4),
+                    "Max Speed Ratio": round(float(_sub["speed_ratio"].max()), 4),
+                    "% Ratio < 0,85": round(float((_sub["speed_ratio"] < 0.85).mean() * 100.0), 1),
+                })
+
+            if _audit_rows:
+                _audit_df = pd.DataFrame(_audit_rows).sort_values("Std Speed Ratio", ascending=False)
+                _dyn_cnt = int((_audit_df["Std Speed Ratio"] >= 1e-6).sum())
+                _stat_cnt = int((_audit_df["Std Speed Ratio"] < 1e-6).sum())
+
+                a1, a2, a3 = st.columns(3)
+                a1.metric("Koridor Probe Dinamis", f"{_dyn_cnt} / {len(_audit_df)} koridor", "Memiliki fluktuasi kecepatan riil")
+                a2.metric("Koridor Baseline Statis", f"{_stat_cnt} / {len(_audit_df)} koridor", "Fallback free-flow (std = 0,0000)")
+                a3.metric("Total Observasi Valid", f"{len(_valid_snap):,} baris", "Tersimpan di cache lokal / Supabase")
+
+                st.dataframe(_audit_df, hide_index=True, width="stretch")
+                st.info(
+                    "**Catatan Metodologi:** Empat koridor luar kota/pegunungan (`bandung_sumedang`, `banjaran_pangalengan`, "
+                    "`ciparay_kertasari`, dan `pamulihan`) memiliki kepadatan kendaraan probe GPS yang rendah sehingga TomTom "
+                    "mengembalikan kecepatan *free-flow* statis (`speed_ratio = 1,0000`). Oleh karena itu, model peramalan "
+                    "dilatih menggunakan data sintetis berkalibrasi profil jalan agar tetap menangkap pola jam sibuk dan cuaca pada koridor tersebut."
+                )

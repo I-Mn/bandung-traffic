@@ -1,8 +1,8 @@
 """
 Historical Traffic Explorer - Bandung Raya Traffic Forecasting
 
-Visualizes recorded 15-minute telemetry from data/traffic_snapshots.csv
-(synced from Supabase) without making external API calls.
+User-friendly view of recorded 15-minute traffic speeds and weather
+across 16 Bandung Raya corridors.
 """
 
 import json
@@ -23,9 +23,9 @@ TIMEZONE = ZoneInfo("Asia/Jakarta")
 ALL_ROADS_KEY = "__ALL__"
 
 
-def classify_ratio(ratio):
+def classify_status(ratio):
     if pd.isna(ratio):
-        return "Tidak tersedia", [140, 150, 165, 160]
+        return "Belum ada data", [140, 150, 165, 160]
     if ratio >= 0.85:
         return "Lancar", [24, 155, 95, 225]
     if ratio >= 0.65:
@@ -33,7 +33,17 @@ def classify_ratio(ratio):
     return "Macet", [220, 53, 69, 235]
 
 
-@st.cache_data(ttl=60, show_spinner="Memuat riwayat observasi...")
+def describe_weather(precip):
+    if pd.isna(precip):
+        return "-"
+    if precip >= 2.5:
+        return f"Hujan Lebat ({precip:.1f} mm)"
+    if precip > 0.1:
+        return f"Hujan Ringan ({precip:.1f} mm)"
+    return "Cerah / Berawan"
+
+
+@st.cache_data(ttl=60, show_spinner="Memuat riwayat lalu lintas...")
 def load_history_df():
     if not SNAPSHOT_FILE.exists():
         return pd.DataFrame()
@@ -65,13 +75,13 @@ st.set_page_config(
 
 top_l, top_r = st.columns([5, 1])
 with top_l:
-    st.title("Riwayat Lalu Lintas (Data Aktual 15 Menit)")
+    st.title("Riwayat Kondisi Lalu Lintas")
     st.caption(
-        "Telusuri rekaman kecepatan dan cuaca setiap 15 menit secara menyeluruh maupun per koridor Bandung Raya."
+        "Lihat kembali kondisi jalan dan cuaca di Bandung Raya berdasarkan rekaman setiap 15 menit."
     )
 with top_r:
     st.write("")
-    if st.button("? Segarkan Cache", width="stretch"):
+    if st.button("? Perbarui", width="stretch"):
         st.cache_data.clear()
         st.rerun()
 
@@ -80,8 +90,7 @@ profiles = build_16_road_profiles()
 
 if df.empty:
     st.warning(
-        "Belum ada data riwayat lokal di `data/traffic_snapshots.csv`. "
-        "Buka halaman utama (`app_forecast.py`) dan klik **?? Sync Cloud** terlebih dahulu."
+        "Belum ada rekaman riwayat lokal. Buka halaman utama lalu klik **?? Sync Cloud** terlebih dahulu."
     )
     st.stop()
 
@@ -92,7 +101,7 @@ default_start = max(min_date, (pd.Timestamp(max_date) - pd.Timedelta(days=14)).d
 f1, f2, f3 = st.columns([1.15, 1.35, 1.5])
 with f1:
     date_range = st.date_input(
-        "Rentang tanggal observasi",
+        "Tanggal rekaman",
         value=(default_start, max_date),
         min_value=min_date,
         max_value=max_date,
@@ -107,41 +116,29 @@ else:
 
 filtered = df[(df["date_wib"] >= start_d) & (df["date_wib"] <= end_d)].copy()
 if filtered.empty:
-    st.info("Tidak ada observasi pada rentang tanggal tersebut.")
+    st.info("Tidak ada rekaman pada tanggal yang dipilih.")
     st.stop()
 
-road_stds = filtered.groupby("segment_id")["speed_ratio"].std().fillna(0.0).to_dict()
 road_ids = [sid for sid in profiles.keys() if sid in set(filtered["segment_id"].dropna())]
 if not road_ids:
     road_ids = sorted(filtered["segment_id"].dropna().unique().tolist())
 
 select_options = [ALL_ROADS_KEY] + road_ids
 
-
-def format_road_option(sid):
-    if sid == ALL_ROADS_KEY:
-        return "Seluruh Lokasi (16 Koridor)"
-    base_name = profiles[sid]["name"] if sid in profiles else sid
-    if road_stds.get(sid, 0.0) < 1e-6:
-        return f"{base_name} [Baseline Statis]"
-    return base_name
-
-
 with f2:
     selected_road = st.selectbox(
-        "Cakupan lokasi",
+        "Lokasi jalan",
         select_options,
         index=0,
         key="hist_road",
-        format_func=format_road_option,
+        format_func=lambda sid: "Seluruh Lokasi (16 Koridor)" if sid == ALL_ROADS_KEY else profiles.get(sid, {}).get("name", sid),
     )
 
 is_all_mode = selected_road == ALL_ROADS_KEY
 
 if is_all_mode:
-    valid_hist = filtered.dropna(subset=["speed_ratio", "slot_wib"]).copy()
+    valid_hist = filtered.dropna(subset=["current_speed", "speed_ratio", "slot_wib"]).copy()
     available_slots = sorted(valid_hist["slot_wib"].unique()) if not valid_hist.empty else sorted(filtered["slot_wib"].unique())
-
     batch_stats = (
         valid_hist.groupby("slot_wib")
         .agg(mean_ratio=("speed_ratio", "mean"), road_count=("segment_id", "nunique"))
@@ -154,34 +151,25 @@ if is_all_mode:
         peak_slot = batch_stats["mean_ratio"].idxmin()
     else:
         peak_slot = available_slots[-1]
-    peak_label = "Batch terpadat (jaringan)"
 else:
-    valid_hist = filtered[filtered["segment_id"] == selected_road].dropna(subset=["speed_ratio", "slot_wib"]).copy()
-    is_static_probe = road_stds.get(selected_road, 0.0) < 1e-6
-    if is_static_probe:
-        st.info(
-            "**Catatan Telemetri (Minim Probe GPS):** Koridor luar kota/pegunungan ini memiliki kepadatan probe GPS "
-            "real-time yang rendah pada TomTom, sehingga API mengembalikan kecepatan *free-flow* statis (`ratio = 1,000`). "
-            "Pilih **Seluruh Lokasi (16 Koridor)** atau koridor arteri perkotaan (seperti **Cibiru**, **Amir Machmud**, **Buahbatu**, atau **Djunjunan**) untuk melihat fluktuasi kemacetan aktual."
-        )
+    valid_hist = filtered[filtered["segment_id"] == selected_road].dropna(subset=["current_speed", "speed_ratio", "slot_wib"]).copy()
     available_slots = sorted(valid_hist["slot_wib"].unique()) if not valid_hist.empty else sorted(filtered["slot_wib"].unique())
     if not valid_hist.empty:
         peak_slot = valid_hist.loc[valid_hist["speed_ratio"].idxmin(), "slot_wib"]
     else:
         peak_slot = available_slots[-1]
-    peak_label = "Batch terpadat (koridor ini)"
 
 with f3:
     jump_mode = st.radio(
-        "Titik waktu peta historis",
-        ["Pilih waktu manual", "Batch terpadat", "Batch terbaru"],
+        "Waktu tampilan",
+        ["Pilih jam manual", "Waktu paling padat", "Rekaman terbaru"],
         horizontal=True,
         key="hist_jump_mode",
     )
 
-if jump_mode == "Batch terpadat":
+if jump_mode == "Waktu paling padat":
     selected_slot = peak_slot
-elif jump_mode == "Batch terbaru":
+elif jump_mode == "Rekaman terbaru":
     selected_slot = available_slots[-1]
 else:
     selected_slot = st.select_slider(
@@ -194,58 +182,57 @@ else:
 
 slot_df = filtered[filtered["slot_wib"] == selected_slot].copy()
 
-k1, k2, k3, k4 = st.columns(4)
-avg_ratio = valid_hist["speed_ratio"].mean() if not valid_hist.empty else float("nan")
-congested_pct = (valid_hist["speed_ratio"] < 0.85).mean() * 100.0 if not valid_hist.empty else 0.0
+# 3 clean, intuitive KPI cards
+k1, k2, k3 = st.columns(3)
+time_label = pd.Timestamp(selected_slot).strftime("%d %b %Y, %H:%M WIB")
 
 if is_all_mode:
-    slot_active_count = int(slot_df["segment_id"].nunique())
-    slot_mean_ratio = slot_df["speed_ratio"].mean()
+    slot_latest = slot_df.sort_values("ts_wib").groupby("segment_id").last()
+    congested_now = int((slot_latest["speed_ratio"] < 0.85).sum()) if not slot_latest.empty else 0
+    total_now = int(len(slot_latest))
+    avg_spd_now = slot_latest["current_speed"].mean() if not slot_latest.empty else float("nan")
+    avg_precip_now = slot_latest["precipitation"].mean() if "precipitation" in slot_latest.columns and not slot_latest.empty else float("nan")
+
     k1.metric(
-        "Rata-rata jaringan (waktu terpilih)",
-        f"{slot_mean_ratio:.3f}" if pd.notna(slot_mean_ratio) else "-",
-        f"{slot_active_count}/{len(profiles)} koridor pada {pd.Timestamp(selected_slot).strftime('%H:%M WIB')}",
+        "Kondisi Jaringan",
+        f"{congested_now} dari {total_now} ruas padat",
+        time_label,
     )
     k2.metric(
-        "Rata-rata keseluruhan",
-        f"{avg_ratio:.3f}" if pd.notna(avg_ratio) else "-",
-        f"{len(available_slots)} batch ({len(valid_hist):,} observasi)",
+        "Rata-rata Kecepatan",
+        f"{avg_spd_now:.0f} km/jam" if pd.notna(avg_spd_now) else "-",
+        "Seluruh koridor pada jam terpilih",
     )
-    if not valid_hist.empty and valid_hist["current_speed"].notna().any():
-        min_row = valid_hist.loc[valid_hist["current_speed"].idxmin()]
-        min_road_name = profiles.get(min_row["segment_id"], {}).get("name", min_row["segment_id"])
-        k3.metric(
-            "Kecepatan terendah terekam",
-            f"{min_row['current_speed']:.1f} km/jam",
-            f"{min_road_name} (ratio {min_row['speed_ratio']:.2f})",
-        )
-    else:
-        k3.metric("Kecepatan terendah terekam", "-", "-")
-    k4.metric("Proporsi Padat/Macet", f"{congested_pct:.1f}%", "Seluruh observasi dengan ratio < 0,85")
+    k3.metric(
+        "Cuaca Saat Itu",
+        describe_weather(avg_precip_now),
+        f"{len(available_slots)} titik waktu terekam",
+    )
 else:
-    selected_obs_rows = slot_df[slot_df["segment_id"] == selected_road]
-    selected_obs = selected_obs_rows.iloc[-1] if not selected_obs_rows.empty else None
-    min_ratio = valid_hist["speed_ratio"].min() if not valid_hist.empty else float("nan")
-    min_speed = valid_hist["current_speed"].min() if not valid_hist.empty else float("nan")
-
-    if selected_obs is not None and pd.notna(selected_obs.get("current_speed")):
-        slot_speed_val = f"{selected_obs['current_speed']:.1f} km/jam"
-        slot_ratio_sub = f"Ratio {selected_obs['speed_ratio']:.2f} pada {pd.Timestamp(selected_slot).strftime('%H:%M WIB')}"
+    obs_rows = slot_df[slot_df["segment_id"] == selected_road]
+    obs = obs_rows.iloc[-1] if not obs_rows.empty else None
+    if obs is not None and pd.notna(obs.get("current_speed")):
+        status_txt, _ = classify_status(obs.get("speed_ratio"))
+        spd_txt = f"{obs['current_speed']:.0f} km/jam"
+        ff_val = obs.get("free_flow_speed")
+        ff_txt = f"Normal lancar ~{ff_val:.0f} km/jam" if pd.notna(ff_val) else time_label
+        weather_txt = describe_weather(obs.get("precipitation"))
     else:
-        slot_speed_val = "-"
-        slot_ratio_sub = "Tidak ada data pada slot ini"
+        status_txt = "Belum ada data"
+        spd_txt = "-"
+        ff_txt = time_label
+        weather_txt = "-"
 
-    k1.metric("Kecepatan pada waktu terpilih", slot_speed_val, slot_ratio_sub)
-    k2.metric("Rata-rata speed ratio", f"{avg_ratio:.3f}" if pd.notna(avg_ratio) else "-", f"{len(valid_hist)} sampel terekam")
-    k3.metric("Kecepatan terendah", f"{min_speed:.1f} km/jam" if pd.notna(min_speed) else "-", f"Min ratio: {min_ratio:.2f}" if pd.notna(min_ratio) else "-")
-    k4.metric("Proporsi Padat/Macet", f"{congested_pct:.1f}%", "Observasi koridor dengan ratio < 0,85")
+    k1.metric("Status Lalu Lintas", status_txt, time_label)
+    k2.metric("Kecepatan Tercatat", spd_txt, ff_txt)
+    k3.metric("Cuaca Saat Itu", weather_txt, profiles.get(selected_road, {}).get("municipality", "Bandung Raya"))
 
 st.divider()
 
-map_col, chart_col = st.columns([1.05, 1.25])
+map_col, chart_col = st.columns([1.05, 1.2])
 
 with map_col:
-    st.subheader(f"Peta Rekaman - {pd.Timestamp(selected_slot).strftime('%d %b %Y %H:%M WIB')}")
+    st.subheader(f"Peta Kondisi Jalan ({pd.Timestamp(selected_slot).strftime('%H:%M WIB')})")
     geom_map = {}
     if GEOMETRY_FILE.exists():
         raw_geo = json.loads(GEOMETRY_FILE.read_text(encoding="utf-8"))
@@ -263,7 +250,7 @@ with map_col:
         obs = latest_by_road.get(sid)
         ratio = obs.get("speed_ratio") if obs else None
         spd = obs.get("current_speed") if obs else None
-        lbl, rgba = classify_ratio(ratio)
+        lbl, rgba = classify_status(ratio)
 
         if is_all_mode:
             line_width = 8
@@ -271,11 +258,11 @@ with map_col:
         else:
             is_focus = sid == selected_road
             if not is_focus:
-                rgba = [rgba[0], rgba[1], rgba[2], 125]
+                rgba = [rgba[0], rgba[1], rgba[2], 115]
             line_width = 12 if is_focus else 5
             pt_radius = 260 if is_focus else 105
 
-        spd_txt = f"{spd:.1f} km/jam (ratio {ratio:.2f})" if pd.notna(spd) and pd.notna(ratio) else "Tidak ada data pada slot ini"
+        spd_txt = f"{spd:.0f} km/jam" if pd.notna(spd) else "Belum ada rekaman"
 
         if sid in geom_map:
             path_rows.append({
@@ -336,81 +323,65 @@ with map_col:
                 zoom=view_zoom,
                 pitch=0,
             ),
-            tooltip={"text": "{name}\nStatus: {status}\nRekaman: {speed_text}"},
+            tooltip={"text": "{name}\nKondisi: {status}\nKecepatan: {speed_text}"},
         ),
         width="stretch",
     )
+    st.caption("Keterangan warna: ?? Lancar   ?? Padat   ?? Macet")
 
 with chart_col:
     if is_all_mode:
-        st.subheader("Tren Historis - Rata-rata Seluruh Koridor")
+        st.subheader("Perubahan Kecepatan Rata-rata (km/jam)")
         if valid_hist.empty:
-            st.info("Tidak ada data pada rentang tanggal terpilih.")
+            st.info("Belum ada data grafik untuk tanggal ini.")
         else:
-            dynamic_sids = {sid for sid, s in road_stds.items() if s >= 1e-6}
-            all_series = valid_hist.groupby("slot_wib")["speed_ratio"].mean().rename("Rata-rata 16 Koridor")
-            if dynamic_sids:
-                dyn_series = (
-                    valid_hist[valid_hist["segment_id"].isin(dynamic_sids)]
-                    .groupby("slot_wib")["speed_ratio"]
-                    .mean()
-                    .rename("Rata-rata 12 Koridor Dinamis")
-                )
-                chart_df = pd.concat([all_series, dyn_series], axis=1)
-            else:
-                chart_df = all_series.to_frame()
-            st.line_chart(chart_df, height=230)
-
-            if "precipitation" in valid_hist.columns and valid_hist["precipitation"].notna().any():
-                rain_df = (
-                    valid_hist.groupby("slot_wib")["precipitation"]
-                    .mean()
-                    .rename("Curah Hujan Rata-rata (mm/jam)")
-                    .to_frame()
-                )
-                st.caption("Curah hujan rata-rata wilayah pada periode yang sama:")
-                st.bar_chart(rain_df, height=130)
-    else:
-        st.subheader(f"Tren Historis - {profiles.get(selected_road, {}).get('name', selected_road)}")
-        if valid_hist.empty:
-            st.info("Tidak ada data untuk koridor ini pada rentang tanggal terpilih.")
-        else:
-            chart_df = valid_hist.set_index("ts_wib")[["speed_ratio"]].rename(
-                columns={"speed_ratio": "Speed Ratio Aktual"}
+            spd_series = (
+                valid_hist.groupby("slot_wib")["current_speed"]
+                .mean()
+                .rename("Kecepatan Rata-rata (km/jam)")
+                .to_frame()
             )
-            st.line_chart(chart_df, height=230)
-
-            if "precipitation" in valid_hist.columns and valid_hist["precipitation"].notna().any():
-                rain_df = valid_hist.set_index("ts_wib")[["precipitation"]].rename(
-                    columns={"precipitation": "Curah Hujan (mm/jam)"}
-                )
-                st.caption("Curah hujan terekam pada periode yang sama:")
-                st.bar_chart(rain_df, height=130)
+            st.line_chart(spd_series, height=270)
+            st.caption("Penurunan garis menunjukkan jam-jam ketika arus kendaraan melambat.")
+    else:
+        road_title = profiles.get(selected_road, {}).get("name", selected_road)
+        st.subheader(f"Perubahan Kecepatan - {road_title}")
+        if valid_hist.empty:
+            st.info("Belum ada data grafik untuk koridor ini.")
+        else:
+            chart_cols = {"current_speed": "Kecepatan Aktual (km/jam)"}
+            if "free_flow_speed" in valid_hist.columns and valid_hist["free_flow_speed"].notna().any():
+                chart_cols["free_flow_speed"] = "Batas Lancar Normal (km/jam)"
+            chart_df = valid_hist.set_index("ts_wib")[list(chart_cols.keys())].rename(columns=chart_cols)
+            st.line_chart(chart_df, height=270)
+            st.caption("Semakin dekat garis biru ke garis batas normal, semakin lancar arus lalu lintas.")
 
 st.divider()
-st.subheader("Perbandingan 16 Koridor pada Rentang Tanggal Terpilih")
+st.subheader(f"Daftar Kondisi 16 Ruas Jalan ({pd.Timestamp(selected_slot).strftime('%d %b %Y, %H:%M WIB')})")
 
-summary_rows = []
+latest_by_road = slot_df.sort_values("ts_wib").groupby("segment_id").last().to_dict("index")
+table_rows = []
 for sid, p in profiles.items():
+    obs = latest_by_road.get(sid)
+    ratio = obs.get("speed_ratio") if obs else None
+    spd = obs.get("current_speed") if obs else None
+    precip = obs.get("precipitation") if obs else None
+    lbl, _ = classify_status(ratio)
+    badge = {"Lancar": "?? Lancar", "Padat": "?? Padat", "Macet": "?? Macet"}.get(lbl, "? Belum ada data")
+
     sub = filtered[filtered["segment_id"] == sid]
-    if sub.empty:
-        continue
-    std_val = float(sub["speed_ratio"].std()) if len(sub) > 1 else 0.0
-    probe_status = "Dinamis (Probe Aktif)" if std_val >= 1e-6 else "Baseline Statis (Minim Probe)"
-    summary_rows.append({
-        "Koridor": p["name"],
+    avg_spd = sub["current_speed"].mean() if not sub.empty else float("nan")
+
+    table_rows.append({
+        "Ruas Jalan": p["name"],
         "Wilayah": p.get("municipality", "-"),
-        "Cakupan Telemetri": probe_status,
-        "Jumlah Sampel": int(len(sub)),
-        "Rata-rata Speed Ratio": round(float(sub["speed_ratio"].mean()), 3),
-        "Min Speed Ratio": round(float(sub["speed_ratio"].min()), 3),
-        "Rata-rata Kecepatan (km/jam)": round(float(sub["current_speed"].mean()), 1),
-        "Min Kecepatan (km/jam)": round(float(sub["current_speed"].min()), 1),
-        "% Padat/Macet (<0,85)": round(float((sub["speed_ratio"] < 0.85).mean() * 100.0), 1),
+        "Kondisi Saat Itu": badge,
+        "Kecepatan": f"{spd:.0f} km/jam" if pd.notna(spd) else "-",
+        "Rata-rata Periode Ini": f"{avg_spd:.0f} km/jam" if pd.notna(avg_spd) else "-",
+        "Cuaca": describe_weather(precip),
+        "_sort": float(ratio) if pd.notna(ratio) else 9.0,
     })
 
-if summary_rows:
-    sum_df = pd.DataFrame(summary_rows).sort_values(
-        ["Rata-rata Speed Ratio", "Min Speed Ratio"], ascending=[True, True]
-    )
-    st.dataframe(sum_df, hide_index=True, width="stretch")
+if table_rows:
+    out_df = pd.DataFrame(table_rows).sort_values("_sort", ascending=True).drop(columns=["_sort"])
+    st.dataframe(out_df, hide_index=True, width="stretch")
