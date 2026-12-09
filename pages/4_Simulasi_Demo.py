@@ -6,6 +6,7 @@ controlled synthetic traffic, weather, and local-event scenarios without
 calling external APIs or altering historical telemetry.
 """
 
+import json
 from datetime import date, time, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -20,7 +21,6 @@ from congestion_duration_predictor import predict_remaining_duration
 from date_forecaster import FEATURES as DATE_FEATURES, create_calendar_features, load_reference_data
 from multi_horizon_predictor import predict_multi_horizon
 from scripts.road_profiles_16 import build_16_road_profiles
-from scripts.traffic_geometry import load_road_geometry
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
@@ -112,6 +112,20 @@ def load_models():
     dt_model = joblib.load(DATE_MODEL_FILE) if DATE_MODEL_FILE.exists() else None
     dur_model = joblib.load(DURATION_MODEL_FILE) if DURATION_MODEL_FILE.exists() else None
     return st_model, dt_model, dur_model
+
+
+def apply_preset_to_state(preset_key, road_options):
+    p = PRESETS[preset_key]
+    st.session_state["sim_road"] = p["segment_id"] if p["segment_id"] in road_options else road_options[0]
+    st.session_state["sim_speed_ratio"] = float(p["speed_ratio"])
+    st.session_state["sim_elapsed"] = int(p["elapsed_minutes"])
+    st.session_state["sim_date"] = p["sim_date"]
+    st.session_state["sim_hour"] = int(p["sim_hour"])
+    st.session_state["sim_minute"] = int(p["sim_minute"])
+    st.session_state["sim_precip"] = float(p["precipitation"])
+    st.session_state["sim_temp"] = float(p["temperature"])
+    st.session_state["sim_event_scale"] = int(p["event_scale"])
+    st.session_state["sim_event_dist"] = float(p["event_distance_km"])
 
 
 def classify_ratio(ratio):
@@ -231,66 +245,76 @@ st.info(
 )
 
 profiles = build_16_road_profiles()
+road_options = list(profiles.keys())
 st_model, dt_model, dur_model = load_models()
+
+preset_keys = list(PRESETS.keys())
+if "sim_preset" not in st.session_state:
+    st.session_state["sim_preset"] = preset_keys[0]
+if "sim_road" not in st.session_state:
+    apply_preset_to_state(st.session_state["sim_preset"], road_options)
+
+
+def _on_preset_change():
+    apply_preset_to_state(st.session_state["sim_preset"], road_options)
+
 
 preset_name = st.selectbox(
     "Pilih preset skenario presentasi",
-    list(PRESETS.keys()),
-    index=0,
+    preset_keys,
+    key="sim_preset",
+    on_change=_on_preset_change,
 )
 preset = PRESETS[preset_name]
 st.caption(preset["description"])
-
-road_options = list(profiles.keys())
-default_idx = road_options.index(preset["segment_id"]) if preset["segment_id"] in road_options else 0
 
 ctrl_col1, ctrl_col2, ctrl_col3 = st.columns(3)
 with ctrl_col1:
     selected_id = st.selectbox(
         "Koridor jalan (16 ruas)",
         road_options,
-        index=default_idx,
+        key="sim_road",
         format_func=lambda sid: f"{profiles[sid]['name']} ({sid})",
     )
     speed_ratio = st.slider(
         "Speed ratio saat ini (0,20 = macet total, 1,00 = lancar)",
         min_value=0.20,
         max_value=1.00,
-        value=float(preset["speed_ratio"]),
         step=0.02,
+        key="sim_speed_ratio",
     )
     elapsed_minutes = st.slider(
         "Durasi kemacetan yang sudah berlangsung (menit)",
         min_value=0,
         max_value=120,
-        value=int(preset["elapsed_minutes"]),
         step=15,
+        key="sim_elapsed",
     )
 
 with ctrl_col2:
-    sim_date = st.date_input("Tanggal simulasi", value=preset["sim_date"])
-    sim_hour = st.slider("Jam simulasi (WIB)", min_value=0, max_value=23, value=int(preset["sim_hour"]))
-    sim_minute = st.selectbox("Menit", [0, 15, 30, 45], index=[0, 15, 30, 45].index(preset["sim_minute"]))
+    sim_date = st.date_input("Tanggal simulasi", key="sim_date")
+    sim_hour = st.slider("Jam simulasi (WIB)", min_value=0, max_value=23, key="sim_hour")
+    sim_minute = st.selectbox("Menit", [0, 15, 30, 45], key="sim_minute")
 
 with ctrl_col3:
     precipitation = st.slider(
         "Curah hujan (mm/jam)",
         min_value=0.0,
         max_value=25.0,
-        value=float(preset["precipitation"]),
         step=0.5,
+        key="sim_precip",
     )
     temperature = st.slider(
         "Suhu udara (?C)",
         min_value=18.0,
         max_value=33.0,
-        value=float(preset["temperature"]),
         step=0.5,
+        key="sim_temp",
     )
     event_scale = st.selectbox(
         "Skala event lokal sekitar koridor",
         [0, 1, 2, 3],
-        index=int(preset["event_scale"]),
+        key="sim_event_scale",
         format_func=lambda s: {
             0: "0 ? Tidak ada event",
             1: "1 ? Event kecil / lokal",
@@ -302,8 +326,8 @@ with ctrl_col3:
         "Jarak ke lokasi event (km)",
         min_value=0.2,
         max_value=15.0,
-        value=float(preset["event_distance_km"]),
         step=0.2,
+        key="sim_event_dist",
     )
 
 profile = profiles[selected_id]
@@ -314,7 +338,6 @@ status_label, status_color = classify_ratio(speed_ratio)
 
 st.divider()
 
-# Top simulated KPI cards
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Status simulasi", status_label, f"Ratio {speed_ratio:.2f}")
 k2.metric("Kecepatan simulasi", f"{current_speed:.1f} km/jam", f"Arus bebas {free_flow:.1f} km/jam")
@@ -329,7 +352,16 @@ map_col, st_col = st.columns([1.05, 1.25])
 
 with map_col:
     st.subheader("Peta Koridor & Fokus Simulasi")
-    geom_map = load_road_geometry(GEOMETRY_FILE)
+    geom_map = {}
+    if GEOMETRY_FILE.exists():
+        raw_geo = json.loads(GEOMETRY_FILE.read_text(encoding="utf-8"))
+        for feat in raw_geo.get("features", []):
+            props = feat.get("properties") or {}
+            geom = feat.get("geometry") or {}
+            sid = props.get("segment_id")
+            if sid and geom.get("type") == "LineString" and geom.get("coordinates"):
+                geom_map[sid] = {"coordinates": geom["coordinates"]}
+
     path_rows = []
     point_rows = []
     for sid, p in profiles.items():
@@ -395,7 +427,7 @@ with map_col:
             initial_view_state=view_state,
             tooltip={"text": "{name}\nStatus: {status}\nKecepatan: {speed_text}"},
         ),
-        use_container_width=True,
+        width="stretch",
     )
 
 with st_col:
@@ -432,7 +464,7 @@ with st_col:
             st_df.set_index("Horizon (menit)")[["Prediksi Speed Ratio"]],
             height=220,
         )
-        st.dataframe(st_df, hide_index=True, use_container_width=True)
+        st.dataframe(st_df, hide_index=True, width="stretch")
 
 st.divider()
 
