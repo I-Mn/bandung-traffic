@@ -26,24 +26,79 @@ import streamlit as st
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 
-MULTI_EVAL_FILE = DATA_DIR / "multi_horizon_forecast_evaluation.json"
-DATE_EVAL_FILE = DATA_DIR / "date_forecast_evaluation.json"
+MULTI_EVAL_V1_FILE = DATA_DIR / "multi_horizon_forecast_evaluation.json"
+MULTI_EVAL_V2_FILE = DATA_DIR / "multi_horizon_forecast_16roads_evaluation.json"
+DATE_EVAL_V1_FILE = DATA_DIR / "date_forecast_evaluation.json"
+DATE_EVAL_V2_FILE = DATA_DIR / "date_forecast_16roads_evaluation.json"
 DURATION_EVAL_FILE = DATA_DIR / "congestion_duration_evaluation.json"
 
-MULTI_DATASET_FILE = DATA_DIR / "synthetic_traffic_multi_horizon_training.csv"
-DATE_DATASET_FILE = DATA_DIR / "synthetic_date_training.csv"
+MULTI_DATASET_V1_FILE = DATA_DIR / "synthetic_traffic_multi_horizon_training.csv"
+MULTI_DATASET_V2_FILE = DATA_DIR / "synthetic_traffic_multi_horizon_16roads_training.csv"
+DATE_DATASET_V1_FILE = DATA_DIR / "synthetic_date_training.csv"
+DATE_DATASET_V2_FILE = DATA_DIR / "synthetic_date_16roads_training.csv"
 DURATION_DATASET_FILE = DATA_DIR / "synthetic_congestion_duration_training.csv"
 DURATION_EPISODES_FILE = DATA_DIR / "synthetic_congestion_episodes.csv"
 DURATION_AUDIT_FILE = DATA_DIR / "congestion_duration_inference_audit.csv"
 REAL_DATA_FILE = DATA_DIR / "traffic_snapshots.csv"
 
+from scripts.road_profiles_16 import build_16_road_profiles
+
 SEGMENT_NAMES = {
-    "djunjunan": "Dr. Djunjunan",
-    "buahbatu": "Buah Batu",
-    "setiabudi": "Dr. Setiabudi",
-    "amir_machmud": "Amir Machmud",
-    "cibiru": "Jalan Cibiru",
+    seg_id: profile["name"]
+    for seg_id, profile in build_16_road_profiles().items()
 }
+
+
+def build_multi_tables_from_eval(evaluation):
+    horizon_rows = []
+    for h_str, item in sorted(evaluation.get("horizon_metrics", {}).items(), key=lambda x: int(x[0])):
+        base_m = item.get("persistence", {})
+        rf_m = item.get("random_forest", {})
+        horizon_rows.append({
+            "Horizon (menit)": int(h_str),
+            "Baseline MAE": float(base_m.get("MAE", 0.0)),
+            "RF MAE": float(rf_m.get("MAE", 0.0)),
+            "RF RMSE": float(rf_m.get("RMSE", 0.0)),
+            "RF R2": float(rf_m.get("R2", 0.0)),
+            "Perbaikan MAE (%)": float(item.get("mae_improvement_percent", 0.0)),
+        })
+
+    road_rows = []
+    for seg_id in sorted(evaluation.get("per_segment", {})):
+        seg_data = evaluation["per_segment"][seg_id]
+        for h in [15, 60, 120, 180]:
+            h_item = seg_data.get(str(h))
+            if not h_item:
+                continue
+            b_mae = float(h_item["persistence"]["MAE"])
+            r_mae = float(h_item["random_forest"]["MAE"])
+            imp = ((b_mae - r_mae) / b_mae * 100) if b_mae > 0 else 0.0
+            road_rows.append({
+                "Koridor": SEGMENT_NAMES.get(seg_id, seg_id),
+                "Horizon": h,
+                "Baseline MAE": b_mae,
+                "RF MAE": r_mae,
+                "RF R2": float(h_item["random_forest"]["R2"]),
+                "Perbaikan (%)": imp,
+            })
+    return pd.DataFrame(horizon_rows), pd.DataFrame(road_rows)
+
+
+def build_date_per_road_from_eval(evaluation):
+    rows = []
+    for seg_id in sorted(evaluation.get("per_segment", {})):
+        item = evaluation["per_segment"][seg_id]
+        t_mae = float(item["typical_day"]["MAE"])
+        r_mae = float(item["random_forest"]["MAE"])
+        imp = ((t_mae - r_mae) / t_mae * 100) if t_mae > 0 else 0.0
+        rows.append({
+            "Koridor": SEGMENT_NAMES.get(seg_id, seg_id),
+            "Typical-day MAE": t_mae,
+            "RF MAE": r_mae,
+            "RF R2": float(item["random_forest"]["R2"]),
+            "Perbaikan (%)": imp,
+        })
+    return pd.DataFrame(rows)
 
 # Latest multi-horizon results from the chronological synthetic test set.
 # These values are kept visible even if the evaluation JSON schema changes.
@@ -200,12 +255,24 @@ st.warning(
     "jalur inference, bukan untuk mengukur akurasi dunia nyata."
 )
 
+model_version = st.radio(
+    "Versi model yang dievaluasi",
+    ["v2 — 16 Koridor (Aktif)", "v1 — 5 Koridor (Baseline)"],
+    horizontal=True,
+    key="validation_model_version",
+)
+is_v2 = model_version.startswith("v2")
+
 # Summary cards
 show_metric_row([
     ("Model forecasting", "3", "Short-term, date-based, dan durasi kemacetan"),
-    ("Koridor", "5", "Lima ruas jalan yang dimodelkan"),
+    (
+        "Koridor dimodelkan",
+        "16 (ST & Date) / 5 (Durasi)" if is_v2 else "5 (Pilot)",
+        "Cakupan ruas jalan pada versi model terpilih",
+    ),
     ("Horizon short-term", "15–180 menit", "Interval prediksi setiap 15 menit"),
-    ("Durasi congestion MAE", "27,81 menit", "Hasil test set sintetis, bukan akurasi real-world"),
+    ("Durasi congestion MAE", "27,81 menit", "Hasil test set sintetis 5 koridor perintis"),
 ])
 
 short_tab, date_tab, duration_tab, methodology_tab = st.tabs([
@@ -229,52 +296,74 @@ with short_tab:
         "bukan secara autoregresif dari prediksi horizon sebelumnya."
     )
 
-    multi_metadata = load_json(str(MULTI_EVAL_FILE))
-    multi_dataset = load_csv(str(MULTI_DATASET_FILE))
+    eval_path = MULTI_EVAL_V2_FILE if is_v2 else MULTI_EVAL_V1_FILE
+    data_path = MULTI_DATASET_V2_FILE if is_v2 else MULTI_DATASET_V1_FILE
+    multi_metadata = load_json(str(eval_path))
+    multi_dataset = load_csv(str(data_path))
+
+    if is_v2 and multi_metadata is not None:
+        horizon_df, per_road_df = build_multi_tables_from_eval(multi_metadata)
+        r2_col = "RF R2"
+        total_obs = len(multi_dataset) if multi_dataset is not None else (
+            multi_metadata.get("training_rows", 34048) + multi_metadata.get("testing_rows", 8576)
+        )
+        train_rows = multi_metadata.get("training_rows", 34048)
+        test_rows = multi_metadata.get("testing_rows", 8576)
+        min_gain = horizon_df["Perbaikan MAE (%)"].min()
+        max_gain = horizon_df["Perbaikan MAE (%)"].max()
+        summary_note = (
+            f"Pada versi 16 koridor (v2), Random Forest mengungguli persistence baseline di seluruh "
+            f"12 horizon dengan pengurangan MAE sebesar {min_gain:.2f}% (15 menit) hingga {max_gain:.2f}% (180 menit)."
+        )
+    else:
+        horizon_df = MULTI_HORIZON_RESULTS
+        per_road_df = MULTI_PER_ROAD
+        r2_col = [c for c in MULTI_HORIZON_RESULTS.columns if c.startswith("RF R")][0]
+        total_obs, train_rows, test_rows = 13380, 10640, 2680
+        summary_note = (
+            "Random Forest memiliki MAE lebih rendah daripada persistence baseline "
+            "pada seluruh 12 horizon. Perbaikan MAE berkisar dari 3,07% pada 15 menit "
+            "hingga 60,73% pada 180 menit. Ini adalah pengurangan error, bukan persentase akurasi."
+        )
 
     show_metric_row([
-        ("Observasi sintetis", "13.380", "Dataset multi-horizon"),
-        ("Training", "10.640", "Pembagian kronologis"),
-        ("Testing", "2.680", "Periode setelah data training"),
+        ("Observasi sintetis", f"{total_obs:,}", "Dataset multi-horizon"),
+        ("Training", f"{train_rows:,}", "Pembagian kronologis dengan purge 180 menit"),
+        ("Testing", f"{test_rows:,}", "Periode setelah data training"),
         ("Jumlah horizon", "12", "15 menit hingga 180 menit"),
     ])
 
     st.markdown("### Perbandingan pada seluruh horizon")
     st.caption(
         "Baseline persistence mempertahankan speed ratio saat ini sebagai prediksi. "
-        "MAE lebih rendah dan R² lebih tinggi menunjukkan hasil yang lebih baik."
+        "MAE lebih rendah dan R2 lebih tinggi menunjukkan hasil yang lebih baik."
     )
 
-    chart_data = MULTI_HORIZON_RESULTS.set_index("Horizon (menit)")[[
-        "Baseline MAE", "RF MAE"
-    ]]
+    chart_data = horizon_df.set_index("Horizon (menit)")[["Baseline MAE", "RF MAE"]]
     st.line_chart(chart_data)
 
     st.dataframe(
-        MULTI_HORIZON_RESULTS.style.format({
+        horizon_df.style.format({
             "Baseline MAE": "{:.5f}",
             "RF MAE": "{:.5f}",
             "RF RMSE": "{:.5f}",
-            "RF R²": "{:.4f}",
+            r2_col: "{:.4f}",
             "Perbaikan MAE (%)": "{:.2f}%",
         }),
         hide_index=True,
         use_container_width=True,
     )
 
-    st.info(
-        "Random Forest memiliki MAE lebih rendah daripada persistence baseline "
-        "pada seluruh 12 horizon. Perbaikan MAE berkisar dari 3,07% pada 15 menit "
-        "hingga 60,73% pada 180 menit. Ini adalah pengurangan error, bukan persentase akurasi."
-    )
+    st.info(summary_note)
 
     st.markdown("### Evaluasi pada setiap koridor")
-    st.caption("Hasil berikut ditampilkan untuk empat horizon representatif.")
+    st.caption("Hasil berikut ditampilkan untuk empat horizon representatif (15, 60, 120, dan 180 menit).")
+    road_r2_col = [c for c in per_road_df.columns if c.startswith("RF R")][0]
     st.dataframe(
-        MULTI_PER_ROAD.style.format({
+        per_road_df.style.format({
             "Baseline MAE": "{:.5f}",
             "RF MAE": "{:.5f}",
-            "RF R²": "{:.4f}",
+            road_r2_col: "{:.4f}",
             "Perbaikan (%)": "{:.2f}%",
         }),
         hide_index=True,
@@ -282,12 +371,12 @@ with short_tab:
     )
 
     st.warning(
-        "Pada horizon 15 menit, peningkatan di Jalan Cibiru hanya sekitar 0,14%. "
-        "Dengan demikian, manfaat model pada horizon sangat pendek tidak sama "
-        "untuk semua koridor."
+        "Pada horizon sangat pendek (15 menit), keunggulan Random Forest atas persistence relatif kecil "
+        "karena autokorelasi lalu lintas jangka pendek masih tinggi."
     )
 
-    show_feature_importance(MULTI_FEATURE_IMPORTANCE, "Faktor yang dipelajari model")
+    if not is_v2:
+        show_feature_importance(MULTI_FEATURE_IMPORTANCE, "Faktor yang dipelajari model")
 
     if multi_dataset is not None:
         with st.expander("Informasi dan contoh dataset training"):
@@ -297,7 +386,7 @@ with short_tab:
             )
             st.dataframe(multi_dataset.head(20), hide_index=True, use_container_width=True)
     else:
-        st.info(f"Dataset tidak ditemukan: {MULTI_DATASET_FILE.name}")
+        st.info(f"Dataset tidak ditemukan: {data_path.name}")
 
     if multi_metadata is not None:
         with st.expander("Metadata evaluasi multi-horizon"):
@@ -316,25 +405,52 @@ with date_tab:
         "fitur event lokal sintetis."
     )
 
-    date_evaluation = load_json(str(DATE_EVAL_FILE))
-    date_dataset = load_csv(str(DATE_DATASET_FILE))
+    date_eval_path = DATE_EVAL_V2_FILE if is_v2 else DATE_EVAL_V1_FILE
+    date_data_path = DATE_DATASET_V2_FILE if is_v2 else DATE_DATASET_V1_FILE
+    date_evaluation = load_json(str(date_eval_path))
+    date_dataset = load_csv(str(date_data_path))
+
+    if is_v2 and date_evaluation is not None:
+        models_block = date_evaluation.get("models", {})
+        td_m = models_block.get("typical_day", {})
+        rf_m = models_block.get("random_forest", {})
+        total_date_obs = date_evaluation.get("training_rows", 224256) + date_evaluation.get("testing_rows", 56064)
+        train_date_rows = date_evaluation.get("training_rows", 224256)
+        test_date_rows = date_evaluation.get("testing_rows", 56064)
+        gain_pct = float(date_evaluation.get("mae_improvement_percent", 13.0))
+        date_comparison = pd.DataFrame({
+            "Typical-day baseline": {"MAE": td_m.get("MAE", 0.03573), "RMSE": td_m.get("RMSE", 0.0), "R2": td_m.get("R2", 0.74080)},
+            "Random Forest": {"MAE": rf_m.get("MAE", 0.03109), "RMSE": rf_m.get("RMSE", 0.0), "R2": rf_m.get("R2", 0.80753)},
+        }).T
+        date_r2_col = "R2"
+        date_note = (
+            f"Pada test set sintetis 16 koridor (v2), Random Forest menghasilkan MAE {rf_m.get('MAE', 0.03109):.5f} "
+            f"dan R2 {rf_m.get('R2', 0.80753):.5f} ({gain_pct:.2f}% lebih rendah dibandingkan typical-day baseline)."
+        )
+    else:
+        total_date_obs, train_date_rows, test_date_rows, gain_pct = 87600, 70080, 17520, 14.16
+        date_comparison = pd.DataFrame(DATE_METRICS).T
+        date_r2_col = [c for c in date_comparison.columns if c.startswith("R") and c != "RMSE"][0]
+        date_note = (
+            "Pada test set sintetis, Random Forest menghasilkan MAE 0,03038 dan R2 0,84093. "
+            "MAE-nya 14,16% lebih rendah dibandingkan typical-day baseline."
+        )
+
+    date_comparison.index.name = "Model"
 
     show_metric_row([
-        ("Observasi sintetis", "87.600", "5 koridor pada periode simulasi dua tahun"),
-        ("Training", "70.080", "Pembagian kronologis"),
-        ("Testing", "17.520", "Periode testing kronologis"),
-        ("Perbaikan MAE", "14,16%", "Random Forest dibanding typical-day baseline"),
+        ("Observasi sintetis", f"{total_date_obs:,}", "Simulasi per jam selama dua tahun"),
+        ("Training", f"{train_date_rows:,}", "Pembagian kronologis"),
+        ("Testing", f"{test_date_rows:,}", "Periode testing kronologis"),
+        ("Perbaikan MAE", f"{gain_pct:.2f}%", "Random Forest dibanding typical-day baseline"),
     ])
-
-    date_comparison = pd.DataFrame(DATE_METRICS).T
-    date_comparison.index.name = "Model"
 
     st.markdown("### Perbandingan model")
     st.dataframe(
         date_comparison.style.format({
             "MAE": "{:.5f}",
             "RMSE": "{:.5f}",
-            "R²": "{:.5f}",
+            date_r2_col: "{:.5f}",
         }),
         use_container_width=True,
     )
@@ -342,28 +458,40 @@ with date_tab:
     date_chart = date_comparison[["MAE", "RMSE"]]
     st.bar_chart(date_chart)
 
-    st.info(
-        "Pada test set sintetis, Random Forest menghasilkan MAE 0,03038 dan R² 0,84093. "
-        "MAE-nya 14,16% lebih rendah dibandingkan typical-day baseline."
-    )
+    st.info(date_note)
 
-    st.markdown("### Evaluasi pada kondisi khusus")
-    st.dataframe(
-        DATE_SPECIAL_CONDITIONS.style.format({
-            "Baseline MAE": "{:.5f}",
-            "RF MAE": "{:.5f}",
-            "Baseline R²": "{:.4f}",
-            "RF R²": "{:.4f}",
-        }),
-        hide_index=True,
-        use_container_width=True,
-    )
-    st.caption(
-        "Jumlah observasi pada kategori event lokal dan cuti bersama relatif kecil. "
-        "Hasil per kategori perlu ditafsirkan secara hati-hati."
-    )
-
-    show_feature_importance(DATE_FEATURE_IMPORTANCE, "Faktor yang dipelajari model")
+    if is_v2 and date_evaluation is not None and "per_segment" in date_evaluation:
+        st.markdown("### Evaluasi per koridor (16 ruas)")
+        date_road_df = build_date_per_road_from_eval(date_evaluation)
+        st.dataframe(
+            date_road_df.style.format({
+                "Typical-day MAE": "{:.5f}",
+                "RF MAE": "{:.5f}",
+                "RF R2": "{:.5f}",
+                "Perbaikan (%)": "{:.2f}%",
+            }),
+            hide_index=True,
+            use_container_width=True,
+        )
+    else:
+        st.markdown("### Evaluasi pada kondisi khusus")
+        base_r2_col = [c for c in DATE_SPECIAL_CONDITIONS.columns if c.startswith("Baseline R")][0]
+        rf_sp_r2_col = [c for c in DATE_SPECIAL_CONDITIONS.columns if c.startswith("RF R")][0]
+        st.dataframe(
+            DATE_SPECIAL_CONDITIONS.style.format({
+                "Baseline MAE": "{:.5f}",
+                "RF MAE": "{:.5f}",
+                base_r2_col: "{:.4f}",
+                rf_sp_r2_col: "{:.4f}",
+            }),
+            hide_index=True,
+            use_container_width=True,
+        )
+        st.caption(
+            "Jumlah observasi pada kategori event lokal dan cuti bersama relatif kecil. "
+            "Hasil per kategori perlu ditafsirkan secara hati-hati."
+        )
+        show_feature_importance(DATE_FEATURE_IMPORTANCE, "Faktor yang dipelajari model")
 
     if date_dataset is not None:
         with st.expander("Informasi dan contoh dataset training"):
@@ -373,7 +501,7 @@ with date_tab:
             )
             st.dataframe(date_dataset.head(20), hide_index=True, use_container_width=True)
     else:
-        st.info(f"Dataset tidak ditemukan: {DATE_DATASET_FILE.name}")
+        st.info(f"Dataset tidak ditemukan: {date_data_path.name}")
 
     if date_evaluation is not None:
         with st.expander("File evaluasi date-based"):

@@ -1,0 +1,177 @@
+{
+    "version": "v2_16roads",
+    "dataset_type": "synthetic",
+    "random_seed": 42,
+    "simulation_days": 28,
+    "interval_minutes": 15,
+    "prediction_horizons_minutes": [
+        15,
+        30,
+        45,
+        60,
+        75,
+        90,
+        105,
+        120,
+        135,
+        150,
+        165,
+        180
+    ],
+    "number_of_segments": 16,
+    "segment_ids": [
+        "djunjunan",
+        "buahbatu",
+        "setiabudi",
+        "amir_machmud",
+        "cibiru",
+        "soekarno_hatta_kopo",
+        "ir_djuanda",
+        "kolonel_masturi",
+        "kerkof",
+        "tol_padalarang",
+        "ciparay_kertasari",
+        "banjaran_pangalengan",
+        "cicalengka",
+        "jatinangor",
+        "bandung_sumedang",
+        "pamulihan"
+    ],
+    "total_observations": 42816,
+    "profile_assumptions": {
+        "djunjunan": {
+            "archetype": "pilot_toll_arterial",
+            "free_flow_speed": 43.0,
+            "st_morning_peak": 0.27,
+            "st_evening_peak": 0.33,
+            "st_weekend_peak": 0.08,
+            "rationale": "Pilot road: Pasteur toll gateway with heavy weekday commuter peaks."
+        },
+        "buahbatu": {
+            "archetype": "pilot_urban_commercial",
+            "free_flow_speed": 33.0,
+            "st_morning_peak": 0.25,
+            "st_evening_peak": 0.31,
+            "st_weekend_peak": 0.12,
+            "rationale": "Pilot road: South Bandung urban commercial and residential corridor."
+        },
+        "setiabudi": {
+            "archetype": "pilot_tourism_campus",
+            "free_flow_speed": 36.0,
+            "st_morning_peak": 0.23,
+            "st_evening_peak": 0.27,
+            "st_weekend_peak": 0.24,
+            "rationale": "Pilot road: North Bandung campus and Lembang tourism gateway."
+        },
+        "amir_machmud": {
+            "archetype": "pilot_industrial_commuter",
+            "free_flow_speed": 40.0,
+            "st_morning_peak": 0.25,
+            "st_evening_peak": 0.32,
+            "st_weekend_peak": 0.09,
+            "rationale": "Pilot road: Cimahi-Bandung main east-west industrial commuter spine."
+        },
+        "cibiru": {
+            "archetype": "pilot_east_campus_gateway",
+            "free_flow_speed": 35.0,
+            "st_morning_peak": 0.28,
+            "st_evening_peak": 0.3,
+            "st_weekend_peak": 0.1,
+            "rationale": "Pilot road: East Bandung transit and university gateway."
+        },
+        "soekarno_hatta_kopo": {
+            "archetype": "proxy_djunjunan_trunk",
+            "free_flow_speed": 62.0,
+            "st_morning_peak": 0.26,
+            "st_evening_peak": 0.32,
+            "st_weekend_peak": 0.09,
+            "rationale": "High-capacity south trunk bypass modeled after Djunjunan commuter dynamics."
+        },
+        "ir_djuanda": {
+            "archetype": "proxy_setiabudi_urban_leisure",
+            "free_flow_speed": 28.0,
+            "st_morning_peak": 0.22,
+            "st_evening_peak": 0.26,
+            "st_weekend_peak": 0.22,
+            "rationale": "Dago urban/leisure corridor combining weekday traffic with weekend tourism."
+        },
+        "kolonel_masturi": {
+            "archetype": "proxy_setiabudi_upland",
+            "free_flow_speed": 33.0,
+            "st_morning_peak": 0.19,
+            "st_evening_peak": 0.22,
+            "st_weekend_peak": 0.21,
+            "rationale": "Cimahi-Lembang upland route with elevated weekend recreational flow."
+        },
+        "kerkof": {
+            "archetype": "proxy_amir_machmud_feeder",
+            "free_flow_speed": 30.0,
+            "st_morning_peak": 0.23,
+            "st_evening_peak": 0.29,
+            "st_weekend_peak": 0.08,
+            "rationale": "Cimahi urban commuter feeder linked to Amir Machmud."
+        },
+        "tol_padalarang": {
+            "archetype": "proxy_djunjunan_motorway",
+            "free_flow_speed": 76.0,
+            "st_morning_peak": 0.2,
+            "st_evening_peak": 0.25,
+            "st_weekend_peak": 0.14,
+            "rationale": "Padaleunyi inter-city motorway with commuter and holiday weekend surges."
+        },
+        "ciparay_kertasari": {
+            "archetype": "proxy_buahbatu_periurban",
+            "free_flow_speed": 30.0,
+            "st_morning_peak": 0.16,
+            "st_evening_peak": 0.19,
+            "st_weekend_peak": 0.12,
+            "rationale": "Southern Kabupaten Bandung peri-urban connector with moderate peaks."
+        },
+        "banjaran_pangalengan": {
+            "archetype": "proxy_setiabudi_south_tourism",
+            "free_flow_speed": 33.0,
+            "st_morning_peak": 0.18,
+            "st_evening_peak": 0.21,
+            "st_weekend_peak": 0.2,
+            "rationale": "South Bandung arterial serving commuters and Pangalengan weekend tourism."
+        },
+        "cicalengka": {
+            "archetype": "proxy_amir_machmud_east_trunk",
+            "free_flow_speed": 52.0,
+            "st_morning_peak": 0.24,
+            "st_evening_peak": 0.3,
+            "st_weekend_peak": 0.09,
+            "rationale": "Eastern industrial and inter-city trunk corridor in Cimanggung."
+        },
+        "jatinangor": {
+            "archetype": "proxy_cibiru_university",
+            "free_flow_speed": 36.0,
+            "st_morning_peak": 0.27,
+            "st_evening_peak": 0.29,
+            "st_weekend_peak": 0.11,
+            "rationale": "Jatinangor university corridor modeled after Cibiru campus rush patterns."
+        },
+        "bandung_sumedang": {
+            "archetype": "proxy_cibiru_interregency",
+            "free_flow_speed": 37.0,
+            "st_morning_peak": 0.23,
+            "st_evening_peak": 0.27,
+            "st_weekend_peak": 0.12,
+            "rationale": "Tanjungsari inter-regency trunk connecting Bandung and Sumedang."
+        },
+        "pamulihan": {
+            "archetype": "proxy_buahbatu_regional",
+            "free_flow_speed": 33.0,
+            "st_morning_peak": 0.15,
+            "st_evening_peak": 0.18,
+            "st_weekend_peak": 0.1,
+            "rationale": "Pamulihan regional primary road with lower baseline congestion intensity."
+        }
+    },
+    "limitations": [
+        "Traffic and weather observations are simulated.",
+        "The 11 expanded roads use explicit archetype priors anchored to pilot roads.",
+        "Free-flow speeds are calibrated from observed TomTom snapshots.",
+        "Synthetic evaluation metrics do not establish real-world accuracy."
+    ]
+}

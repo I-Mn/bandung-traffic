@@ -1,0 +1,175 @@
+{
+  "evaluation_scope": "Small retrospective real-data replay; not an independent validation dataset.",
+  "input_snapshot": "D:\\Mizan\\Semester5\\probstat\\data\\traffic_snapshots.csv",
+  "model": "D:\\Mizan\\Semester5\\probstat\\models\\congestion_duration_forecaster.joblib",
+  "entry_threshold": 0.8,
+  "recovery_threshold": 0.85,
+  "maximum_observation_gap_minutes": 22.5,
+  "predictor_maximum_episode_gap_minutes": 20,
+  "recovered_episode_count": 5,
+  "interrupted_episode_count": 5,
+  "ongoing_episode_count": 0,
+  "candidate_prediction_count": 23,
+  "eligible_prediction_count": 10,
+  "skipped_prediction_count": 13,
+  "skipped_prediction_reasons": {
+    "insufficient_history: Observation gaps make the congestion duration uncertain.": 13
+  },
+  "skipped_predictions": [
+    {
+      "segment_id": "buahbatu",
+      "episode_id": "buahbatu_0002",
+      "prediction_timestamp": "2026-12-08T20:05:20+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "buahbatu",
+      "episode_id": "buahbatu_0002",
+      "prediction_timestamp": "2026-12-08T20:05:49+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "buahbatu",
+      "episode_id": "buahbatu_0002",
+      "prediction_timestamp": "2026-12-08T20:14:38+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "buahbatu",
+      "episode_id": "buahbatu_0002",
+      "prediction_timestamp": "2026-12-08T20:29:39+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T20:05:21+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T20:05:50+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T20:14:39+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T20:29:40+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T20:44:37+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T20:59:36+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T21:14:36+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T21:29:41+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    },
+    {
+      "segment_id": "amir_machmud",
+      "episode_id": "amir_machmud_0002",
+      "prediction_timestamp": "2026-12-08T21:44:37+07:00",
+      "reason": "insufficient_history: Observation gaps make the congestion duration uncertain."
+    }
+  ],
+  "mae_against_interval_midpoint_minutes": 129.91725149850146,
+  "median_absolute_error_minutes": 126.95861430236425,
+  "percentage_within_observed_remaining_duration_interval": 0.0,
+  "per_road": {
+    "djunjunan": {
+      "recovered_episode_count": 1,
+      "interrupted_episode_count": 1,
+      "ongoing_episode_count": 0,
+      "candidate_prediction_count": 1,
+      "eligible_prediction_count": 1,
+      "skipped_prediction_count": 0,
+      "skipped_prediction_reasons": {},
+      "mae_against_interval_midpoint_minutes": 43.85113511488512,
+      "median_absolute_error_minutes": 43.85113511488512,
+      "percentage_within_observed_remaining_duration_interval": 0.0
+    },
+    "buahbatu": {
+      "recovered_episode_count": 1,
+      "interrupted_episode_count": 1,
+      "ongoing_episode_count": 0,
+      "candidate_prediction_count": 4,
+      "eligible_prediction_count": 0,
+      "skipped_prediction_count": 4,
+      "skipped_prediction_reasons": {
+        "insufficient_history: Observation gaps make the congestion duration uncertain.": 4
+      },
+      "mae_against_interval_midpoint_minutes": null,
+      "median_absolute_error_minutes": null,
+      "percentage_within_observed_remaining_duration_interval": null
+    },
+    "setiabudi": {
+      "recovered_episode_count": 1,
+      "interrupted_episode_count": 1,
+      "ongoing_episode_count": 0,
+      "candidate_prediction_count": 5,
+      "eligible_prediction_count": 5,
+      "skipped_prediction_count": 0,
+      "skipped_prediction_reasons": {},
+      "mae_against_interval_midpoint_minutes": 227.11185714285702,
+      "median_absolute_error_minutes": 227.14016816516812,
+      "percentage_within_observed_remaining_duration_interval": 0.0
+    },
+    "amir_machmud": {
+      "recovered_episode_count": 1,
+      "interrupted_episode_count": 1,
+      "ongoing_episode_count": 0,
+      "candidate_prediction_count": 9,
+      "eligible_prediction_count": 0,
+      "skipped_prediction_count": 9,
+      "skipped_prediction_reasons": {
+        "insufficient_history: Observation gaps make the congestion duration uncertain.": 9
+      },
+      "mae_against_interval_midpoint_minutes": null,
+      "median_absolute_error_minutes": null,
+      "percentage_within_observed_remaining_duration_interval": null
+    },
+    "cibiru": {
+      "recovered_episode_count": 1,
+      "interrupted_episode_count": 1,
+      "ongoing_episode_count": 0,
+      "candidate_prediction_count": 4,
+      "eligible_prediction_count": 4,
+      "skipped_prediction_count": 0,
+      "skipped_prediction_reasons": {},
+      "mae_against_interval_midpoint_minutes": 29.94052353896103,
+      "median_absolute_error_minutes": 28.42942458583083,
+      "percentage_within_observed_remaining_duration_interval": 0.0
+    }
+  },
+  "limitations": [
+    "The model was trained and previously evaluated on synthetic episodes.",
+    "This is a small retrospective replay, not an independent validation dataset.",
+    "Recovery time is interval-censored between the last congested and first recovered observations.",
+    "Midpoint error is predicted duration minus the observed interval midpoint.",
+    "The unchanged predictor rejects active-history gaps over 20 minutes; candidates it rejects are reported as skipped.",
+    "Only the five roads represented in the saved model were included."
+  ]
+}

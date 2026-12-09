@@ -1,0 +1,897 @@
+{
+  "audit_scope": "Forensic comparison of exact production inference inputs against the saved model training file; no retraining or live API calls.",
+  "files": {
+    "predictor": "D:\\Mizan\\Semester5\\probstat\\congestion_duration_predictor.py",
+    "replay_script": "D:\\Mizan\\Semester5\\probstat\\scripts\\replay_real_congestion_duration.py",
+    "saved_model": "D:\\Mizan\\Semester5\\probstat\\models\\congestion_duration_forecaster.joblib",
+    "synthetic_training_data": "D:\\Mizan\\Semester5\\probstat\\data\\synthetic_congestion_duration_training.csv",
+    "real_replay_predictions": "D:\\Mizan\\Semester5\\probstat\\data\\real_congestion_duration_replay.csv",
+    "audit_csv": "D:\\Mizan\\Semester5\\probstat\\data\\congestion_duration_input_audit.csv"
+  },
+  "sample_counts": {
+    "synthetic_duration_dataset_rows": 2605,
+    "model_fit_training_rows": 2094,
+    "model_fit_training_episodes": 184,
+    "held_out_testing_rows": 458,
+    "held_out_testing_episodes": 41,
+    "boundary_excluded_rows": 53,
+    "boundary_excluded_episodes": 5,
+    "real_inference_rows": 10,
+    "real_roads": [
+      "cibiru",
+      "djunjunan",
+      "setiabudi"
+    ]
+  },
+  "feature_schema": {
+    "feature_names_and_order_match_predictor_model_and_training": true,
+    "features": [
+      "segment_id",
+      "current_speed_ratio",
+      "current_speed",
+      "free_flow_speed",
+      "elapsed_congestion_minutes",
+      "speed_ratio_change_15m",
+      "speed_ratio_change_30m",
+      "has_15m_history",
+      "has_30m_history",
+      "hour_sin",
+      "hour_cos",
+      "day_of_week_sin",
+      "day_of_week_cos",
+      "is_weekend",
+      "temperature",
+      "humidity",
+      "precipitation",
+      "wind_speed"
+    ],
+    "real_inference_dtypes": {
+      "segment_id": "object",
+      "current_speed_ratio": "float64",
+      "current_speed": "float64",
+      "free_flow_speed": "float64",
+      "elapsed_congestion_minutes": "float64",
+      "speed_ratio_change_15m": "float64",
+      "speed_ratio_change_30m": "float64",
+      "has_15m_history": "int64",
+      "has_30m_history": "int64",
+      "hour_sin": "float64",
+      "hour_cos": "float64",
+      "day_of_week_sin": "float64",
+      "day_of_week_cos": "float64",
+      "is_weekend": "int64",
+      "temperature": "float64",
+      "humidity": "float64",
+      "precipitation": "float64",
+      "wind_speed": "float64"
+    },
+    "training_dtypes": {
+      "segment_id": "object",
+      "current_speed_ratio": "float64",
+      "current_speed": "float64",
+      "free_flow_speed": "float64",
+      "elapsed_congestion_minutes": "float64",
+      "speed_ratio_change_15m": "float64",
+      "speed_ratio_change_30m": "float64",
+      "has_15m_history": "int64",
+      "has_30m_history": "int64",
+      "hour_sin": "float64",
+      "hour_cos": "float64",
+      "day_of_week_sin": "float64",
+      "day_of_week_cos": "float64",
+      "is_weekend": "int64",
+      "temperature": "float64",
+      "humidity": "float64",
+      "precipitation": "float64",
+      "wind_speed": "float64"
+    },
+    "real_missing_value_count_by_feature": {
+      "segment_id": 0,
+      "current_speed_ratio": 0,
+      "current_speed": 0,
+      "free_flow_speed": 0,
+      "elapsed_congestion_minutes": 0,
+      "speed_ratio_change_15m": 0,
+      "speed_ratio_change_30m": 0,
+      "has_15m_history": 0,
+      "has_30m_history": 0,
+      "hour_sin": 0,
+      "hour_cos": 0,
+      "day_of_week_sin": 0,
+      "day_of_week_cos": 0,
+      "is_weekend": 0,
+      "temperature": 0,
+      "humidity": 0,
+      "precipitation": 0,
+      "wind_speed": 0
+    },
+    "one_hot_encoder": {
+      "class": "OneHotEncoder",
+      "handle_unknown": "ignore",
+      "categories": [
+        [
+          "amir_machmud",
+          "buahbatu",
+          "cibiru",
+          "djunjunan",
+          "setiabudi"
+        ]
+      ]
+    },
+    "all_real_segment_ids_known_to_encoder": true,
+    "reproducibility": {
+      "direct_saved_model_vs_production_prediction_max_abs_difference_minutes": 5.684341886080802e-14,
+      "direct_saved_model_vs_existing_replay_csv_max_abs_difference_minutes": 5.684341886080802e-14,
+      "tolerance_minutes": 1e-10,
+      "all_predictions_reproducible": true
+    },
+    "training_data_feature_order_matches": true,
+    "evaluation_metadata_feature_order_matches": true,
+    "evaluation_metadata_features": [
+      "segment_id",
+      "current_speed_ratio",
+      "current_speed",
+      "free_flow_speed",
+      "elapsed_congestion_minutes",
+      "speed_ratio_change_15m",
+      "speed_ratio_change_30m",
+      "has_15m_history",
+      "has_30m_history",
+      "hour_sin",
+      "hour_cos",
+      "day_of_week_sin",
+      "day_of_week_cos",
+      "is_weekend",
+      "temperature",
+      "humidity",
+      "precipitation",
+      "wind_speed"
+    ]
+  },
+  "input_construction_checks": {
+    "features_captured_from_existing_predictor_input_features": true,
+    "model_prediction_calls_during_capture": 10,
+    "all_current_weather_statuses_success": true,
+    "weather_features_equal_source_snapshot": {
+      "temperature": true,
+      "humidity": true,
+      "precipitation": true,
+      "wind_speed": true
+    },
+    "all_captured_features_finite_and_non_missing": true,
+    "timestamp_interpretation": {
+      "predictor_timezone": "Asia/Jakarta",
+      "snapshots_parse_as_utc_then_predictor_converts_to_local": true,
+      "synthetic_generator_timezone": "Asia/Jakarta",
+      "local_hour_sin_cos_match_count": 10,
+      "local_weekday_sin_cos_match_count": 10,
+      "utc_hour_sin_cos_match_count": 0,
+      "inference_features_use_local_hour_not_utc_hour": true
+    },
+    "speed_inputs": {
+      "tomtom_request_unit": "kmph",
+      "stored_current_and_free_flow_speeds": "km/h (TomTom collector requests kmph; training generator uses the same scale)",
+      "snapshot_speed_ratio_definition": "round(current_speed / free_flow_speed, 4) in the collector",
+      "predictor_uses_stored_speed_ratio_when_present": true,
+      "predictor_clips_model_ratio_to_0_2_1_0": true,
+      "real_rows_changed_by_ratio_clipping": 0,
+      "max_abs_stored_ratio_vs_unrounded_speed_division": 4.545454545457073e-05,
+      "max_abs_model_current_speed_vs_snapshot_tomtom_speed_kmh": 0.0020000000000024443
+    },
+    "feature_behavior_from_existing_predictor": {
+      "current_speed": "clipped stored ratio multiplied by current free_flow_speed, not passed directly from snapshot",
+      "elapsed_congestion_minutes": "time since first observed ratio <= 0.80 after most recent observed ratio >= 0.85",
+      "lag_15m_valid_interval_minutes": [
+        10,
+        20
+      ],
+      "lag_30m_valid_interval_minutes": [
+        25,
+        35
+      ],
+      "invalid_lag_behavior": "change defaults to 0.0 and corresponding has_history flag defaults to 0",
+      "weather_behavior": "weather numeric values are coerced to floats; failed status or missing/non-numeric values prevent prediction"
+    },
+    "missing_value_handling": {
+      "predictor_drops_rows_with_invalid_timestamp_or_speed_ratio": true,
+      "predictor_coerces_weather_and_speed_values_to_numeric": true,
+      "current_weather_failure_or_missing_weather_prevents_model_call": true,
+      "captured_model_input_missing_count": 0,
+      "captured_model_input_nonfinite_count": 0,
+      "current_weather_successful_rows": 10
+    },
+    "feature_schema_training_source": {
+      "dataset_feature_order_matches_inference": true,
+      "saved_evaluation_metadata_features_match_inference": true,
+      "model_fit_rows_match_saved_evaluation_metadata": true
+    }
+  },
+  "feature_level_comparison": {
+    "segment_id": {
+      "type": "categorical",
+      "training_categories": [
+        "amir_machmud",
+        "buahbatu",
+        "cibiru",
+        "djunjunan",
+        "setiabudi"
+      ],
+      "real_categories": [
+        "cibiru",
+        "djunjunan",
+        "setiabudi"
+      ],
+      "training_min": null,
+      "training_max": null,
+      "training_p05": null,
+      "training_p95": null,
+      "training_mean": null,
+      "training_std_sample": null,
+      "real_min": null,
+      "real_max": null,
+      "real_mean": null,
+      "real_std_sample": null,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": null
+    },
+    "current_speed_ratio": {
+      "type": "numeric",
+      "training_min": 0.5386919294374606,
+      "training_max": 0.8497913596301374,
+      "training_p05": 0.6431043242213221,
+      "training_p95": 0.8336599775526479,
+      "training_mean": 0.7482021092713887,
+      "training_std_sample": 0.05729446005137352,
+      "real_min": 0.6667,
+      "real_max": 0.8056,
+      "real_mean": 0.7420500000000001,
+      "real_std_sample": 0.04596334892546934,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "current_speed": {
+      "type": "numeric",
+      "training_min": 19.175159413755942,
+      "training_max": 36.3636178787588,
+      "training_p05": 22.85335934576072,
+      "training_p95": 33.874999545886304,
+      "training_mean": 27.9943859122647,
+      "training_std_sample": 3.32269163777169,
+      "real_min": 24.0012,
+      "real_max": 35.002,
+      "real_mean": 26.900119999999998,
+      "real_std_sample": 3.178676412107545,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 1
+    },
+    "free_flow_speed": {
+      "type": "numeric",
+      "training_min": 33.0,
+      "training_max": 43.0,
+      "training_p05": 33.0,
+      "training_p95": 43.0,
+      "training_mean": 37.44126074498568,
+      "training_std_sample": 3.6545970809380055,
+      "real_min": 34.0,
+      "real_max": 44.0,
+      "real_mean": 36.2,
+      "real_std_sample": 2.8205594401741574,
+      "real_count_outside_training_range": 1,
+      "real_count_outside_training_p05_p95": 1
+    },
+    "elapsed_congestion_minutes": {
+      "type": "numeric",
+      "training_min": 0.0,
+      "training_max": 390.0,
+      "training_p05": 0.0,
+      "training_p95": 225.0,
+      "training_mean": 95.53008595988538,
+      "training_std_sample": 71.1141341020197,
+      "real_min": 0.0,
+      "real_max": 45.9,
+      "real_mean": 18.379999999999995,
+      "real_std_sample": 18.541629504748443,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "speed_ratio_change_15m": {
+      "type": "numeric",
+      "training_min": -0.1730502534946547,
+      "training_max": 0.1511090529115851,
+      "training_p05": -0.07236572813337662,
+      "training_p95": 0.06431423209144191,
+      "training_mean": -0.0018019080842280625,
+      "training_std_sample": 0.04226570264353698,
+      "real_min": -0.3333,
+      "real_max": 0.1047,
+      "real_mean": -0.011740000000000009,
+      "real_std_sample": 0.11995100110739661,
+      "real_count_outside_training_range": 1,
+      "real_count_outside_training_p05_p95": 3
+    },
+    "speed_ratio_change_30m": {
+      "type": "numeric",
+      "training_min": -0.2251213289751512,
+      "training_max": 0.1784136233035099,
+      "training_p05": -0.1143193221433215,
+      "training_p95": 0.08845918800538936,
+      "training_mean": -0.008180476484576373,
+      "training_std_sample": 0.06276202227758444,
+      "real_min": -0.3333,
+      "real_max": 0.098,
+      "real_mean": -0.03527,
+      "real_std_sample": 0.13713044114597198,
+      "real_count_outside_training_range": 2,
+      "real_count_outside_training_p05_p95": 4
+    },
+    "has_15m_history": {
+      "type": "numeric",
+      "training_min": 1.0,
+      "training_max": 1.0,
+      "training_p05": 1.0,
+      "training_p95": 1.0,
+      "training_mean": 1.0,
+      "training_std_sample": 0.0,
+      "real_min": 0.0,
+      "real_max": 1.0,
+      "real_mean": 0.7,
+      "real_std_sample": 0.4830458915396479,
+      "real_count_outside_training_range": 3,
+      "real_count_outside_training_p05_p95": 3
+    },
+    "has_30m_history": {
+      "type": "numeric",
+      "training_min": 1.0,
+      "training_max": 1.0,
+      "training_p05": 1.0,
+      "training_p95": 1.0,
+      "training_mean": 1.0,
+      "training_std_sample": 0.0,
+      "real_min": 0.0,
+      "real_max": 1.0,
+      "real_mean": 0.6,
+      "real_std_sample": 0.5163977794943223,
+      "real_count_outside_training_range": 4,
+      "real_count_outside_training_p05_p95": 4
+    },
+    "hour_sin": {
+      "type": "numeric",
+      "training_min": -1.0,
+      "training_max": 1.0,
+      "training_p05": -0.9978589232386036,
+      "training_p95": 0.9659258262890684,
+      "training_mean": -0.23490975498404748,
+      "training_std_sample": 0.8590687894188831,
+      "real_min": -0.8326796988148625,
+      "real_max": 0.2645744260779855,
+      "real_mean": -0.22394015656488472,
+      "real_std_sample": 0.44230308400548424,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "hour_cos": {
+      "type": "numeric",
+      "training_min": -1.0,
+      "training_max": 0.9914448613738104,
+      "training_p05": -0.8314696123025455,
+      "training_p95": 0.3826834323650891,
+      "training_mean": -0.26923508983938543,
+      "training_std_sample": 0.3670796547320951,
+      "real_min": -0.9977236796854988,
+      "real_max": 0.8651878891719867,
+      "real_mean": -0.1106384978448319,
+      "real_std_sample": 0.919867812220652,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 10
+    },
+    "day_of_week_sin": {
+      "type": "numeric",
+      "training_min": -0.9749279121818236,
+      "training_max": 0.9749279121818236,
+      "training_p05": -0.7818314824680299,
+      "training_p95": 0.9749279121818236,
+      "training_mean": 0.2705689279744131,
+      "training_std_sample": 0.5670632840428166,
+      "real_min": 0.7818314824680298,
+      "real_max": 0.7818314824680298,
+      "real_mean": 0.7818314824680297,
+      "real_std_sample": 1.1702778228589004e-16,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "day_of_week_cos": {
+      "type": "numeric",
+      "training_min": -0.9009688679024191,
+      "training_max": 1.0,
+      "training_p05": -0.9009688679024191,
+      "training_p95": 1.0,
+      "training_mean": 0.0027989188096243047,
+      "training_std_sample": 0.778245883494221,
+      "real_min": 0.6234898018587336,
+      "real_max": 0.6234898018587336,
+      "real_mean": 0.6234898018587336,
+      "real_std_sample": 0.0,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "is_weekend": {
+      "type": "numeric",
+      "training_min": 0.0,
+      "training_max": 1.0,
+      "training_p05": 0.0,
+      "training_p95": 1.0,
+      "training_mean": 0.05873925501432665,
+      "training_std_sample": 0.23519220025805582,
+      "real_min": 0.0,
+      "real_max": 0.0,
+      "real_mean": 0.0,
+      "real_std_sample": 0.0,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "temperature": {
+      "type": "numeric",
+      "training_min": 19.89864012467228,
+      "training_max": 28.732610916449133,
+      "training_p05": 22.16166542496596,
+      "training_p95": 26.893495203378144,
+      "training_mean": 24.640827040400993,
+      "training_std_sample": 1.466791551316574,
+      "real_min": 23.4,
+      "real_max": 28.8,
+      "real_mean": 26.24,
+      "real_std_sample": 2.4523005072335198,
+      "real_count_outside_training_range": 1,
+      "real_count_outside_training_p05_p95": 5
+    },
+    "humidity": {
+      "type": "numeric",
+      "training_min": 63.11117259711987,
+      "training_max": 99.8445837439279,
+      "training_p05": 69.31758167099437,
+      "training_p95": 87.93379059466197,
+      "training_mean": 77.69010480798856,
+      "training_std_sample": 5.681131729135704,
+      "real_min": 63.0,
+      "real_max": 90.0,
+      "real_mean": 76.2,
+      "real_std_sample": 12.934020600296293,
+      "real_count_outside_training_range": 3,
+      "real_count_outside_training_p05_p95": 9
+    },
+    "precipitation": {
+      "type": "numeric",
+      "training_min": 0.0,
+      "training_max": 3.499057085957776,
+      "training_p05": 0.0,
+      "training_p95": 0.7968458870454687,
+      "training_mean": 0.09032985575016447,
+      "training_std_sample": 0.35552310476107063,
+      "real_min": 0.0,
+      "real_max": 0.15,
+      "real_mean": 0.03,
+      "real_std_sample": 0.06324555320336758,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    },
+    "wind_speed": {
+      "type": "numeric",
+      "training_min": 0.2,
+      "training_max": 9.500734551650837,
+      "training_p05": 0.3206918537797737,
+      "training_p95": 5.287497478239295,
+      "training_mean": 2.2618597380725878,
+      "training_std_sample": 1.5663363186061192,
+      "real_min": 0.6,
+      "real_max": 3.4,
+      "real_mean": 2.32,
+      "real_std_sample": 0.9874771446018946,
+      "real_count_outside_training_range": 0,
+      "real_count_outside_training_p05_p95": 0
+    }
+  },
+  "predictions_and_conditional_comparisons": [
+    {
+      "segment_id": "djunjunan",
+      "episode_id": "djunjunan_0002",
+      "prediction_timestamp": "2026-12-08T20:14:30+07:00",
+      "predicted_remaining_minutes": 51.35946844821845,
+      "replay_file_prediction_minutes": 51.35946844821845,
+      "direct_minus_replay_file_minutes": 0.0,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 70,
+      "conditional_synthetic_target_mean_minutes": 183.85714285714286,
+      "conditional_synthetic_target_median_minutes": 195.0,
+      "prediction_minus_conditional_mean_minutes": -132.4976744089244,
+      "prediction_minus_conditional_median_minutes": -143.64053155178155
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T10:58:38+07:00",
+      "predicted_remaining_minutes": 263.9738018231768,
+      "replay_file_prediction_minutes": 263.9738018231767,
+      "direct_minus_replay_file_minutes": 0.0,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 80,
+      "conditional_synthetic_target_mean_minutes": 161.4375,
+      "conditional_synthetic_target_median_minutes": 157.5,
+      "prediction_minus_conditional_mean_minutes": 102.53630182317681,
+      "prediction_minus_conditional_median_minutes": 106.47380182317681
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T10:59:34+07:00",
+      "predicted_remaining_minutes": 262.5994268231768,
+      "replay_file_prediction_minutes": 262.5994268231767,
+      "direct_minus_replay_file_minutes": 0.0,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 80,
+      "conditional_synthetic_target_mean_minutes": 161.4375,
+      "conditional_synthetic_target_median_minutes": 157.5,
+      "prediction_minus_conditional_mean_minutes": 101.16192682317683,
+      "prediction_minus_conditional_median_minutes": 105.09942682317683
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:14:33+07:00",
+      "predicted_remaining_minutes": 264.6901681651681,
+      "replay_file_prediction_minutes": 264.69016816516813,
+      "direct_minus_replay_file_minutes": 5.684341886080803e-14,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 78,
+      "conditional_synthetic_target_mean_minutes": 150.19230769230768,
+      "conditional_synthetic_target_median_minutes": 150.0,
+      "prediction_minus_conditional_mean_minutes": 114.4978604728604,
+      "prediction_minus_conditional_median_minutes": 114.69016816516807
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:29:33+07:00",
+      "predicted_remaining_minutes": 263.11681589244074,
+      "replay_file_prediction_minutes": 263.11681589244074,
+      "direct_minus_replay_file_minutes": 5.684341886080803e-14,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 77,
+      "conditional_synthetic_target_mean_minutes": 136.94805194805195,
+      "conditional_synthetic_target_median_minutes": 135.0,
+      "prediction_minus_conditional_mean_minutes": 126.16876394438879,
+      "prediction_minus_conditional_median_minutes": 128.11681589244074
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:44:32+07:00",
+      "predicted_remaining_minutes": 254.8457396769897,
+      "replay_file_prediction_minutes": 254.8457396769897,
+      "direct_minus_replay_file_minutes": 0.0,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 75,
+      "conditional_synthetic_target_mean_minutes": 125.2,
+      "conditional_synthetic_target_median_minutes": 120.0,
+      "prediction_minus_conditional_mean_minutes": 129.6457396769897,
+      "prediction_minus_conditional_median_minutes": 134.8457396769897
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:14:36+07:00",
+      "predicted_remaining_minutes": 78.72954774392275,
+      "replay_file_prediction_minutes": 78.72954774392275,
+      "direct_minus_replay_file_minutes": -1.4210854715202004e-14,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 73,
+      "conditional_synthetic_target_mean_minutes": 150.2054794520548,
+      "conditional_synthetic_target_median_minutes": 165.0,
+      "prediction_minus_conditional_mean_minutes": -71.47593170813204,
+      "prediction_minus_conditional_median_minutes": -86.27045225607725
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:29:42+07:00",
+      "predicted_remaining_minutes": 66.5279400807526,
+      "replay_file_prediction_minutes": 66.5279400807526,
+      "direct_minus_replay_file_minutes": 0.0,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 69,
+      "conditional_synthetic_target_mean_minutes": 143.04347826086956,
+      "conditional_synthetic_target_median_minutes": 150.0,
+      "prediction_minus_conditional_mean_minutes": -76.51553818011696,
+      "prediction_minus_conditional_median_minutes": -83.4720599192474
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:44:37+07:00",
+      "predicted_remaining_minutes": 50.3142424242424,
+      "replay_file_prediction_minutes": 50.3142424242424,
+      "direct_minus_replay_file_minutes": 7.105427357601002e-15,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 65,
+      "conditional_synthetic_target_mean_minutes": 135.92307692307693,
+      "conditional_synthetic_target_median_minutes": 135.0,
+      "prediction_minus_conditional_mean_minutes": -85.60883449883454,
+      "prediction_minus_conditional_median_minutes": -84.6857575757576
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:59:37+07:00",
+      "predicted_remaining_minutes": 44.25703057359305,
+      "replay_file_prediction_minutes": 44.25703057359305,
+      "direct_minus_replay_file_minutes": 0.0,
+      "conditional_elapsed_window_minutes": 15.0,
+      "conditional_synthetic_target_sample_count": 64,
+      "conditional_synthetic_target_mean_minutes": 122.8125,
+      "conditional_synthetic_target_median_minutes": 120.0,
+      "prediction_minus_conditional_mean_minutes": -78.55546942640694,
+      "prediction_minus_conditional_median_minutes": -75.74296942640694
+    }
+  ],
+  "focus_roads": {
+    "setiabudi": {
+      "real_prediction_count": 5,
+      "real_prediction_min_minutes": 254.8457396769897,
+      "real_prediction_max_minutes": 264.6901681651681,
+      "real_elapsed_mean_minutes": 18.73333333333333,
+      "real_elapsed_median_minutes": 15.916666666666666,
+      "real_elapsed_min_minutes": 0.0,
+      "real_elapsed_max_minutes": 45.9,
+      "synthetic_elapsed_mean_minutes": 92.92682926829268,
+      "synthetic_elapsed_median_minutes": 75.0,
+      "synthetic_elapsed_p25_minutes": 30.0,
+      "synthetic_elapsed_p75_minutes": 135.0,
+      "real_speed_ratio_mean": 0.73016,
+      "synthetic_speed_ratio_mean": 0.7587656195451042,
+      "real_speed_ratio_std_sample": 0.04340625530957489,
+      "synthetic_speed_ratio_std_sample": 0.05097177726497663,
+      "synthetic_remaining_target_mean_minutes": 107.92682926829268,
+      "synthetic_remaining_target_median_minutes": 90.0,
+      "conditional_target_mean_min_minutes": 125.2,
+      "conditional_target_mean_max_minutes": 161.4375,
+      "conditional_target_median_min_minutes": 120.0,
+      "conditional_target_median_max_minutes": 157.5,
+      "ood_feature_counts": {
+        "segment_id": 0,
+        "current_speed_ratio": 0,
+        "current_speed": 0,
+        "free_flow_speed": 0,
+        "elapsed_congestion_minutes": 0,
+        "speed_ratio_change_15m": 0,
+        "speed_ratio_change_30m": 0,
+        "has_15m_history": 2,
+        "has_30m_history": 3,
+        "hour_sin": 0,
+        "hour_cos": 0,
+        "day_of_week_sin": 0,
+        "day_of_week_cos": 0,
+        "is_weekend": 0,
+        "temperature": 1,
+        "humidity": 3,
+        "precipitation": 0,
+        "wind_speed": 0
+      }
+    },
+    "cibiru": {
+      "real_prediction_count": 4,
+      "real_prediction_min_minutes": 44.25703057359305,
+      "real_prediction_max_minutes": 78.72954774392275,
+      "real_elapsed_mean_minutes": 22.53333333333333,
+      "real_elapsed_median_minutes": 22.558333333333334,
+      "real_elapsed_min_minutes": 0.0,
+      "real_elapsed_max_minutes": 45.016666666666666,
+      "synthetic_elapsed_mean_minutes": 91.796875,
+      "synthetic_elapsed_median_minutes": 75.0,
+      "synthetic_elapsed_p25_minutes": 30.0,
+      "synthetic_elapsed_p75_minutes": 135.0,
+      "real_speed_ratio_mean": 0.7435499999999999,
+      "synthetic_speed_ratio_mean": 0.7520783183804495,
+      "real_speed_ratio_std_sample": 0.05133059516506702,
+      "synthetic_speed_ratio_std_sample": 0.051665154435228525,
+      "synthetic_remaining_target_mean_minutes": 106.796875,
+      "synthetic_remaining_target_median_minutes": 90.0,
+      "conditional_target_mean_min_minutes": 122.8125,
+      "conditional_target_mean_max_minutes": 150.2054794520548,
+      "conditional_target_median_min_minutes": 120.0,
+      "conditional_target_median_max_minutes": 165.0,
+      "ood_feature_counts": {
+        "segment_id": 0,
+        "current_speed_ratio": 0,
+        "current_speed": 0,
+        "free_flow_speed": 0,
+        "elapsed_congestion_minutes": 0,
+        "speed_ratio_change_15m": 1,
+        "speed_ratio_change_30m": 2,
+        "has_15m_history": 0,
+        "has_30m_history": 0,
+        "hour_sin": 0,
+        "hour_cos": 0,
+        "day_of_week_sin": 0,
+        "day_of_week_cos": 0,
+        "is_weekend": 0,
+        "temperature": 0,
+        "humidity": 0,
+        "precipitation": 0,
+        "wind_speed": 0
+      }
+    }
+  },
+  "model_feature_importance": {
+    "source": "saved pipeline preprocessor.get_feature_names_out() and regressor.feature_importances_",
+    "transformed_feature_count": 22,
+    "importance_sum": 1.0,
+    "features": [
+      {
+        "feature": "numeric__elapsed_congestion_minutes",
+        "importance": 0.2523639877398626
+      },
+      {
+        "feature": "numeric__temperature",
+        "importance": 0.16430465505552533
+      },
+      {
+        "feature": "numeric__hour_sin",
+        "importance": 0.1406779035187202
+      },
+      {
+        "feature": "numeric__hour_cos",
+        "importance": 0.11703189921792091
+      },
+      {
+        "feature": "numeric__current_speed_ratio",
+        "importance": 0.1114872505054719
+      },
+      {
+        "feature": "numeric__speed_ratio_change_30m",
+        "importance": 0.046980520205101184
+      },
+      {
+        "feature": "numeric__current_speed",
+        "importance": 0.03446800069587895
+      },
+      {
+        "feature": "numeric__humidity",
+        "importance": 0.027416520155205355
+      },
+      {
+        "feature": "numeric__day_of_week_sin",
+        "importance": 0.02402399714003871
+      },
+      {
+        "feature": "numeric__wind_speed",
+        "importance": 0.02051466017793368
+      },
+      {
+        "feature": "numeric__speed_ratio_change_15m",
+        "importance": 0.019814181119486844
+      },
+      {
+        "feature": "numeric__is_weekend",
+        "importance": 0.008582605450175317
+      },
+      {
+        "feature": "numeric__free_flow_speed",
+        "importance": 0.008267073307743778
+      },
+      {
+        "feature": "numeric__day_of_week_cos",
+        "importance": 0.006689391689159355
+      },
+      {
+        "feature": "numeric__precipitation",
+        "importance": 0.005562601651857297
+      },
+      {
+        "feature": "categorical__segment_id_setiabudi",
+        "importance": 0.003915851399799733
+      },
+      {
+        "feature": "categorical__segment_id_cibiru",
+        "importance": 0.0030786022878753426
+      },
+      {
+        "feature": "categorical__segment_id_djunjunan",
+        "importance": 0.002795946617296773
+      },
+      {
+        "feature": "categorical__segment_id_amir_machmud",
+        "importance": 0.0010427549958698138
+      },
+      {
+        "feature": "categorical__segment_id_buahbatu",
+        "importance": 0.0009815970690769807
+      },
+      {
+        "feature": "numeric__has_15m_history",
+        "importance": 0.0
+      },
+      {
+        "feature": "numeric__has_30m_history",
+        "importance": 0.0
+      }
+    ]
+  },
+  "likely_causes_and_evidence": [
+    {
+      "cause": "Setiabudi prediction is substantially above same-road synthetic targets at similar elapsed time.",
+      "evidence": "Using the actual 2094-row model-fit split and same-road synthetic rows within +/-15 elapsed minutes, Setiabudi predictions range 254.85-264.69 min; conditional means range 125.20-161.44 and medians range 120.00-157.50 min.",
+      "interpretation": "Elapsed time alone does not explain the high predictions; likely interactions with other features or learned leaf composition are involved."
+    },
+    {
+      "cause": "Real replay observations occur much earlier in congestion episodes than model-fit synthetic observations.",
+      "evidence": "Across replay inputs, elapsed mean/median are 18.38/15.51 min versus model-fit synthetic 95.53/90.00 min. Setiabudi real elapsed mean is 18.73 min versus same-road synthetic mean 92.93 min.",
+      "interpretation": "Since the target is remaining time, earlier observations can directionally produce larger targets. However, the Setiabudi conditional synthetic targets remain well below its model predictions, so elapsed time alone is insufficient."
+    },
+    {
+      "cause": "Temporal and temperature covariates are plausible drivers of Setiabudi predictions.",
+      "evidence": "In the exact model-fit split, transformed temperature importance is 0.1643 and hour_sin/hour_cos importances sum to 0.2577. All ten real hour_cos values fall outside the fit split 5th-95th percentile band; one real temperature (28.8) exceeds the fit split maximum (28.7326).",
+      "interpretation": "These are candidate explanations, not causal attributions; global feature importance is not a per-prediction explanation."
+    },
+    {
+      "cause": "Cibiru has real lag changes outside the synthetic training min/max.",
+      "evidence": "The exact training split has 15m-lag range [-0.1731, 0.1511] and 30m-lag range [-0.2251, 0.1784]. Cibiru has 1 15m-lag and 2 30m-lag inputs outside those min/max ranges.",
+      "interpretation": "This is a localized covariate shift; the lag feature importances are smaller than elapsed and time/temperature features."
+    },
+    {
+      "cause": "History-availability flags differ from synthetic training data.",
+      "evidence": "Both history flags are exactly 1 for every model-fit training row, while real replay includes zeros; the saved forest assigns zero importance to numeric__has_15m_history and numeric__has_30m_history.",
+      "interpretation": "Distribution mismatch exists, but these flags are unlikely to directly explain the fitted predictions because they were unused by the forest."
+    },
+    {
+      "cause": "Current speed ratio is not a material marginal-range mismatch.",
+      "evidence": "Fit-split ratio mean is 0.7482; real mean is 0.7421. All 10 real inputs fall within the fit-split 5th-95th percentile range.",
+      "interpretation": "The current-speed ratio alone is not supported as the primary source of the high Setiabudi outputs."
+    }
+  ],
+  "conditional_comparison_method": {
+    "target": "remaining_duration_minutes",
+    "road_match": "exact segment_id",
+    "elapsed_window": "+/-15.0 minutes",
+    "statistics": [
+      "sample count",
+      "mean",
+      "median"
+    ],
+    "std_definition": "sample standard deviation (ddof=1)",
+    "percentiles": "p05 and p95 use pandas linear interpolation",
+    "ood_definition": "strictly below synthetic training minimum or above synthetic training maximum; percentile-band counts are also reported separately",
+    "model_training_split": {
+      "cutoff": "2026-01-27T00:00:00+00:00",
+      "episode_rule": "recovery_time < cutoff, matching scripts/train_congestion_duration_forecaster.py",
+      "training_episodes": 184,
+      "training_rows": 2094,
+      "held_out_testing_episodes": 41,
+      "held_out_testing_rows": 458,
+      "boundary_excluded_rows": 53,
+      "boundary_excluded_episodes": 5
+    }
+  },
+  "global_comparison": {
+    "current_speed_ratio": {
+      "synthetic_mean": 0.7482021092713887,
+      "real_mean": 0.7420500000000001,
+      "synthetic_p05": 0.6431043242213221,
+      "synthetic_p95": 0.8336599775526479
+    },
+    "elapsed_congestion_minutes": {
+      "synthetic_mean": 95.53008595988538,
+      "synthetic_median": 90.0,
+      "real_mean": 18.379999999999995,
+      "real_median": 15.508333333333333
+    },
+    "setiabudi_synthetic_remaining_target_mean_minutes": 107.92682926829268
+  },
+  "synthetic_dataset_context": {
+    "all_synthetic_duration_rows": 2605,
+    "model_fit_rows": 2094,
+    "held_out_testing_rows": 458,
+    "boundary_excluded_rows": 53,
+    "setiabudi_remaining_target_mean_all_synthetic_rows_minutes": 105.61170212765957,
+    "setiabudi_remaining_target_mean_model_fit_rows_minutes": 107.92682926829268,
+    "interpretation": "The 105.61-minute figure is the mean over the full synthetic duration dataset; the saved model was fit only on the 2,094-row chronological training split, whose Setiabudi mean is 107.93 minutes."
+  }
+}

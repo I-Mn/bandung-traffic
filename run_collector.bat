@@ -20,7 +20,7 @@ echo ========================================== >> "%PROJECT_DIR%logs\collector.
 echo START: %date% %time% >> "%PROJECT_DIR%logs\collector.log"
 
 REM Execute collector
-"%PYTHON%" "%PROJECT_DIR%scripts\collect_traffic.py" >> "%PROJECT_DIR%logs\collector.log" 2>&1
+"%PYTHON%" "%PROJECT_DIR%scripts\collect_traffic_expanded.py" >> "%PROJECT_DIR%logs\collector.log" 2>&1
 
 REM Capture exit code
 set "EXIT_CODE=%ERRORLEVEL%"

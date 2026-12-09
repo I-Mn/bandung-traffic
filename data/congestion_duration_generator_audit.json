@@ -1,0 +1,3390 @@
+{
+  "audit_scope": "Investigation only. No generator, dataset, predictor, replay code, or model artifact was modified.",
+  "model_fit_split": {
+    "cutoff_utc": "2026-01-27T00:00:00+00:00",
+    "training_rows": 2094,
+    "training_episodes": 184,
+    "held_out_testing_rows": 458,
+    "held_out_testing_episodes": 41,
+    "boundary_excluded_episodes": 5
+  },
+  "generator_trace": {
+    "random_seed": 42,
+    "calendar": {
+      "start": "2026-01-05 00:00 Asia/Jakarta",
+      "duration_days": 28,
+      "sampling_interval_minutes": 15,
+      "one_synthetic_weather_series_shared_by_all_roads": true
+    },
+    "episode_starting_time": {
+      "random_start_time_draw": false,
+      "mechanism": "Episodes emerge on the fixed 15-minute grid when generated speed_ratio first crosses <=0.80."
+    },
+    "traffic_formulas": {
+      "morning": "profile.morning_peak * exp(-0.5*((hour-7.75)/1.4)^2)",
+      "evening": "profile.evening_peak * exp(-0.5*((hour-17.5)/1.6)^2)",
+      "weekend_midday": "profile.weekend_peak * exp(-0.5*((hour-13.0)/2.5)^2)",
+      "mean_ratio": "0.99 - weekday_traffic - weekend_traffic - min(0.18, precipitation*0.035)",
+      "random_effect": "state_t = 0.78*state_(t-1) + Normal(0,0.035), state starts at 0 for each road",
+      "speed_ratio": "clip(mean_ratio + random_effect, 0.20, 1.00)",
+      "episode_intensity_or_duration_draw": "None; intensity and duration emerge from this speed-ratio trajectory and threshold crossings."
+    },
+    "road_profiles": {
+      "djunjunan": {
+        "morning_peak": 0.27,
+        "evening_peak": 0.33,
+        "weekend_peak": 0.08,
+        "fallback_free_flow_kmh": 43
+      },
+      "buahbatu": {
+        "morning_peak": 0.25,
+        "evening_peak": 0.31,
+        "weekend_peak": 0.12,
+        "fallback_free_flow_kmh": 33
+      },
+      "setiabudi": {
+        "morning_peak": 0.23,
+        "evening_peak": 0.27,
+        "weekend_peak": 0.24,
+        "fallback_free_flow_kmh": 36
+      },
+      "amir_machmud": {
+        "morning_peak": 0.25,
+        "evening_peak": 0.32,
+        "weekend_peak": 0.09,
+        "fallback_free_flow_kmh": 40
+      },
+      "cibiru": {
+        "morning_peak": 0.28,
+        "evening_peak": 0.3,
+        "weekend_peak": 0.1,
+        "fallback_free_flow_kmh": 35
+      }
+    },
+    "weather_formulas": {
+      "temperature_celsius": "23.5 + 3.2*sin(2*pi*(hour-8)/24) + Normal(0,0.8)",
+      "rain": "two-state Markov: initial P=0.15; P(stay wet)=0.72; P(start wet when dry)=0.012",
+      "precipitation": "0 when dry; Gamma(shape=1.5, scale=0.7) when wet",
+      "humidity_percent": "clip(78 - 1.6*(temperature-24) + 10*rain_indicator + Normal(0,4),45,100)",
+      "wind": "clip(Gamma(shape=2,scale=1.1),0.2,12)"
+    },
+    "direct_generation_dependencies": {
+      "hour_of_day": "Directly changes weekday morning/evening and weekend midday mean traffic.",
+      "weekday": "Selects weekday versus weekend mean traffic formulas.",
+      "precipitation": "Directly lowers mean speed ratio through rain_impact.",
+      "temperature": "Not used by the traffic formula; its apparent relationship is induced by its daily hour sinusoid and shared weather sequence.",
+      "humidity": "Not used by the traffic formula; it is derived from temperature and rain and can act as a proxy.",
+      "road_identity": "No duration formula multiplier, but road-specific traffic profile coefficients directly change the trajectory and resulting episode duration."
+    },
+    "episode_extraction_and_targets": {
+      "entry_threshold": 0.8,
+      "recovery_threshold": 0.85,
+      "maximum_gap_minutes": 20,
+      "episode_duration": "(first recovery timestamp - first entry timestamp) in minutes",
+      "elapsed_at_observation": "(observation timestamp - episode start) in minutes",
+      "remaining_target": "(recovery timestamp - observation timestamp) = episode duration - elapsed",
+      "only_completed_episodes_are_labeled": true,
+      "maximum_future_horizon_trimmed_from_source": 180
+    }
+  },
+  "fit_split_correlations": {
+    "observation_level_remaining_duration": {
+      "local_hour": {
+        "pearson": 0.029572571248973667,
+        "spearman": -0.20330621789342565,
+        "n": 2094
+      },
+      "hour_sin": {
+        "pearson": -0.1606785398288596,
+        "spearman": 0.011460120953358759,
+        "n": 2094
+      },
+      "hour_cos": {
+        "pearson": -0.23823831392204786,
+        "spearman": -0.13821294301691675,
+        "n": 2094
+      },
+      "temperature": {
+        "pearson": 0.30276472144281,
+        "spearman": 0.3129060605930531,
+        "n": 2094
+      },
+      "humidity": {
+        "pearson": -0.23850980741694594,
+        "spearman": -0.24002972217553897,
+        "n": 2094
+      },
+      "elapsed_congestion_minutes": {
+        "pearson": -0.5444466876721576,
+        "spearman": -0.5752873325444403,
+        "n": 2094
+      },
+      "current_speed_ratio": {
+        "pearson": -0.2502462353512396,
+        "spearman": -0.3547909843977636,
+        "n": 2094
+      },
+      "precipitation": {
+        "pearson": -0.17626387670534932,
+        "spearman": -0.18295756377869823,
+        "n": 2094
+      }
+    },
+    "episode_level_total_duration_vs_start_covariates": {
+      "start_local_hour": {
+        "pearson": 0.24653285072200753,
+        "spearman": 0.17949898002505604,
+        "n": 184
+      },
+      "start_hour_sin": {
+        "pearson": -0.30405903626470243,
+        "spearman": -0.19310188235220654,
+        "n": 184
+      },
+      "start_hour_cos": {
+        "pearson": -0.2613612322325948,
+        "spearman": -0.3088849555955284,
+        "n": 184
+      },
+      "start_temperature": {
+        "pearson": 0.28112833481656463,
+        "spearman": 0.337913132959906,
+        "n": 184
+      },
+      "start_humidity": {
+        "pearson": -0.3741111039170315,
+        "spearman": -0.37109943926636246,
+        "n": 184
+      },
+      "start_precipitation": {
+        "pearson": -0.37440153512863417,
+        "spearman": -0.3333128857665629,
+        "n": 184
+      },
+      "start_is_weekend": {
+        "pearson": -0.00967025459382603,
+        "spearman": -0.02293066030815921,
+        "n": 184
+      }
+    }
+  },
+  "weather_input_correlations": {
+    "temperature_vs_humidity_observation_level": {
+      "pearson": -0.48575820088546123,
+      "spearman": -0.51305561935071,
+      "n": 2094
+    },
+    "temperature_vs_start_hour_episode_level": {
+      "pearson": 0.812179111015116,
+      "spearman": 0.7302236601098887,
+      "n": 184
+    },
+    "humidity_vs_start_precipitation_episode_level": {
+      "pearson": 0.48395037444606837,
+      "spearman": 0.4142319637021099,
+      "n": 184
+    }
+  },
+  "generated_relationship_tables": {
+    "episode_duration_by_start_hour": [
+      {
+        "start_hour": 0,
+        "episode_count": 1,
+        "mean": 15.0,
+        "median": 15.0,
+        "std_sample": null,
+        "min": 15.0,
+        "max": 15.0
+      },
+      {
+        "start_hour": 4,
+        "episode_count": 1,
+        "mean": 90.0,
+        "median": 90.0,
+        "std_sample": null,
+        "min": 90.0,
+        "max": 90.0
+      },
+      {
+        "start_hour": 5,
+        "episode_count": 3,
+        "mean": 215.0,
+        "median": 225.0,
+        "std_sample": 31.22498999199199,
+        "min": 180.0,
+        "max": 240.0
+      },
+      {
+        "start_hour": 6,
+        "episode_count": 41,
+        "mean": 163.53658536585365,
+        "median": 180.0,
+        "std_sample": 39.65860408598341,
+        "min": 60.0,
+        "max": 225.0
+      },
+      {
+        "start_hour": 7,
+        "episode_count": 32,
+        "mean": 127.96875,
+        "median": 127.5,
+        "std_sample": 42.933921001704995,
+        "min": 30.0,
+        "max": 195.0
+      },
+      {
+        "start_hour": 8,
+        "episode_count": 2,
+        "mean": 75.0,
+        "median": 75.0,
+        "std_sample": 63.63961030678928,
+        "min": 30.0,
+        "max": 120.0
+      },
+      {
+        "start_hour": 9,
+        "episode_count": 1,
+        "mean": 30.0,
+        "median": 30.0,
+        "std_sample": null,
+        "min": 30.0,
+        "max": 30.0
+      },
+      {
+        "start_hour": 10,
+        "episode_count": 5,
+        "mean": 159.0,
+        "median": 105.0,
+        "std_sample": 160.7171428317465,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "start_hour": 11,
+        "episode_count": 5,
+        "mean": 156.0,
+        "median": 195.0,
+        "std_sample": 133.15404612703287,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "start_hour": 12,
+        "episode_count": 3,
+        "mean": 60.0,
+        "median": 75.0,
+        "std_sample": 39.68626966596886,
+        "min": 15.0,
+        "max": 90.0
+      },
+      {
+        "start_hour": 13,
+        "episode_count": 1,
+        "mean": 405.0,
+        "median": 405.0,
+        "std_sample": null,
+        "min": 405.0,
+        "max": 405.0
+      },
+      {
+        "start_hour": 14,
+        "episode_count": 3,
+        "mean": 240.0,
+        "median": 285.0,
+        "std_sample": 176.84739183827395,
+        "min": 45.0,
+        "max": 390.0
+      },
+      {
+        "start_hour": 15,
+        "episode_count": 29,
+        "mean": 221.3793103448276,
+        "median": 240.0,
+        "std_sample": 79.03318190712388,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "start_hour": 16,
+        "episode_count": 48,
+        "mean": 202.8125,
+        "median": 210.0,
+        "std_sample": 44.839029470203606,
+        "min": 90.0,
+        "max": 345.0
+      },
+      {
+        "start_hour": 17,
+        "episode_count": 3,
+        "mean": 125.0,
+        "median": 105.0,
+        "std_sample": 48.218253804964775,
+        "min": 90.0,
+        "max": 180.0
+      },
+      {
+        "start_hour": 18,
+        "episode_count": 2,
+        "mean": 52.5,
+        "median": 52.5,
+        "std_sample": 31.81980515339464,
+        "min": 30.0,
+        "max": 75.0
+      },
+      {
+        "start_hour": 19,
+        "episode_count": 2,
+        "mean": 45.0,
+        "median": 45.0,
+        "std_sample": 0.0,
+        "min": 45.0,
+        "max": 45.0
+      },
+      {
+        "start_hour": 20,
+        "episode_count": 1,
+        "mean": 15.0,
+        "median": 15.0,
+        "std_sample": null,
+        "min": 15.0,
+        "max": 15.0
+      },
+      {
+        "start_hour": 22,
+        "episode_count": 1,
+        "mean": 60.0,
+        "median": 60.0,
+        "std_sample": null,
+        "min": 60.0,
+        "max": 60.0
+      }
+    ],
+    "episode_duration_by_start_hour_band": [
+      {
+        "start_hour_band": "00:00-05:59",
+        "episode_count": 5,
+        "mean": 150.0,
+        "median": 180.0,
+        "std_sample": 95.45941546018392,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "start_hour_band": "06:00-11:59",
+        "episode_count": 86,
+        "mean": 145.98837209302326,
+        "median": 150.0,
+        "std_sample": 63.823376537228576,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "start_hour_band": "12:00-17:59",
+        "episode_count": 87,
+        "mean": 205.0,
+        "median": 225.0,
+        "std_sample": 74.21684131572646,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "start_hour_band": "18:00-23:59",
+        "episode_count": 6,
+        "mean": 45.0,
+        "median": 45.0,
+        "std_sample": 21.213203435596427,
+        "min": 15.0,
+        "max": 75.0
+      }
+    ],
+    "episode_duration_by_road": [
+      {
+        "segment_id": "amir_machmud",
+        "episode_count": 34,
+        "mean": 170.73529411764707,
+        "median": 172.5,
+        "std_sample": 73.0206732136697,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "episode_count": 36,
+        "mean": 177.08333333333334,
+        "median": 195.0,
+        "std_sample": 81.59459891088731,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "cibiru",
+        "episode_count": 37,
+        "mean": 155.67567567567568,
+        "median": 165.0,
+        "std_sample": 82.8667116029826,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "episode_count": 36,
+        "mean": 186.25,
+        "median": 195.0,
+        "std_sample": 74.04028826061041,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "episode_count": 41,
+        "mean": 165.0,
+        "median": 150.0,
+        "std_sample": 77.87008411450445,
+        "min": 15.0,
+        "max": 345.0
+      }
+    ],
+    "episode_duration_by_road_and_hour_band": [
+      {
+        "segment_id": "amir_machmud",
+        "start_hour_band": "00:00-05:59",
+        "episode_count": 1,
+        "mean": 15.0,
+        "median": 15.0,
+        "std_sample": null,
+        "min": 15.0,
+        "max": 15.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "start_hour_band": "06:00-11:59",
+        "episode_count": 17,
+        "mean": 123.52941176470588,
+        "median": 120.0,
+        "std_sample": 39.8734210456333,
+        "min": 30.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "start_hour_band": "12:00-17:59",
+        "episode_count": 16,
+        "mean": 230.625,
+        "median": 232.5,
+        "std_sample": 45.45602270326783,
+        "min": 135.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_hour_band": "00:00-05:59",
+        "episode_count": 2,
+        "mean": 232.5,
+        "median": 232.5,
+        "std_sample": 10.606601717798213,
+        "min": 225.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_hour_band": "06:00-11:59",
+        "episode_count": 15,
+        "mean": 143.0,
+        "median": 150.0,
+        "std_sample": 57.501552774064905,
+        "min": 15.0,
+        "max": 210.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_hour_band": "12:00-17:59",
+        "episode_count": 19,
+        "mean": 198.1578947368421,
+        "median": 225.0,
+        "std_sample": 92.67941348654796,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_hour_band": "06:00-11:59",
+        "episode_count": 16,
+        "mean": 136.875,
+        "median": 150.0,
+        "std_sample": 54.73801238627504,
+        "min": 30.0,
+        "max": 195.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_hour_band": "12:00-17:59",
+        "episode_count": 18,
+        "mean": 190.0,
+        "median": 202.5,
+        "std_sample": 91.02359099512093,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_hour_band": "18:00-23:59",
+        "episode_count": 3,
+        "mean": 50.0,
+        "median": 45.0,
+        "std_sample": 22.9128784747792,
+        "min": 30.0,
+        "max": 75.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_hour_band": "00:00-05:59",
+        "episode_count": 2,
+        "mean": 135.0,
+        "median": 135.0,
+        "std_sample": 63.63961030678928,
+        "min": 90.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_hour_band": "06:00-11:59",
+        "episode_count": 15,
+        "mean": 167.0,
+        "median": 195.0,
+        "std_sample": 51.92026854431982,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_hour_band": "12:00-17:59",
+        "episode_count": 17,
+        "mean": 226.76470588235293,
+        "median": 240.0,
+        "std_sample": 64.27337066367835,
+        "min": 30.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_hour_band": "18:00-23:59",
+        "episode_count": 2,
+        "mean": 37.5,
+        "median": 37.5,
+        "std_sample": 31.81980515339464,
+        "min": 15.0,
+        "max": 60.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_hour_band": "06:00-11:59",
+        "episode_count": 23,
+        "mean": 157.17391304347825,
+        "median": 120.0,
+        "std_sample": 88.49532713596342,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_hour_band": "12:00-17:59",
+        "episode_count": 17,
+        "mean": 182.64705882352942,
+        "median": 180.0,
+        "std_sample": 55.427814741867856,
+        "min": 90.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_hour_band": "18:00-23:59",
+        "episode_count": 1,
+        "mean": 45.0,
+        "median": 45.0,
+        "std_sample": null,
+        "min": 45.0,
+        "max": 45.0
+      }
+    ],
+    "episode_duration_by_road_and_start_temperature_tercile": [
+      {
+        "segment_id": "amir_machmud",
+        "start_temperature_tercile": "low",
+        "episode_count": 11,
+        "mean": 124.0909090909091,
+        "median": 135.0,
+        "std_sample": 50.24033149861682,
+        "min": 15.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "start_temperature_tercile": "middle",
+        "episode_count": 12,
+        "mean": 160.0,
+        "median": 142.5,
+        "std_sample": 74.9545316720865,
+        "min": 30.0,
+        "max": 270.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "start_temperature_tercile": "high",
+        "episode_count": 11,
+        "mean": 229.0909090909091,
+        "median": 225.0,
+        "std_sample": 51.128181163531615,
+        "min": 135.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_temperature_tercile": "low",
+        "episode_count": 12,
+        "mean": 173.75,
+        "median": 180.0,
+        "std_sample": 43.12376480444502,
+        "min": 90.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_temperature_tercile": "middle",
+        "episode_count": 9,
+        "mean": 148.33333333333334,
+        "median": 165.0,
+        "std_sample": 81.967981553775,
+        "min": 15.0,
+        "max": 255.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_temperature_tercile": "high",
+        "episode_count": 15,
+        "mean": 197.0,
+        "median": 225.0,
+        "std_sample": 101.87176813453836,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_temperature_tercile": "low",
+        "episode_count": 13,
+        "mean": 158.07692307692307,
+        "median": 165.0,
+        "std_sample": 32.180381027528604,
+        "min": 105.0,
+        "max": 195.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_temperature_tercile": "middle",
+        "episode_count": 13,
+        "mean": 133.84615384615384,
+        "median": 90.0,
+        "std_sample": 112.9925116647457,
+        "min": 30.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_temperature_tercile": "high",
+        "episode_count": 11,
+        "mean": 178.63636363636363,
+        "median": 195.0,
+        "std_sample": 83.36938614056449,
+        "min": 15.0,
+        "max": 270.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_temperature_tercile": "low",
+        "episode_count": 13,
+        "mean": 161.53846153846155,
+        "median": 180.0,
+        "std_sample": 48.6648664928738,
+        "min": 60.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_temperature_tercile": "middle",
+        "episode_count": 10,
+        "mean": 189.0,
+        "median": 202.5,
+        "std_sample": 69.35416353759881,
+        "min": 15.0,
+        "max": 255.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_temperature_tercile": "high",
+        "episode_count": 13,
+        "mean": 208.84615384615384,
+        "median": 240.0,
+        "std_sample": 93.76730609496944,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_temperature_tercile": "low",
+        "episode_count": 13,
+        "mean": 146.53846153846155,
+        "median": 135.0,
+        "std_sample": 53.43939773958189,
+        "min": 60.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_temperature_tercile": "middle",
+        "episode_count": 16,
+        "mean": 160.3125,
+        "median": 142.5,
+        "std_sample": 84.97977700606187,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_temperature_tercile": "high",
+        "episode_count": 12,
+        "mean": 191.25,
+        "median": 210.0,
+        "std_sample": 88.8851403881334,
+        "min": 15.0,
+        "max": 315.0
+      }
+    ],
+    "episode_duration_by_road_and_start_humidity_tercile": [
+      {
+        "segment_id": "amir_machmud",
+        "start_humidity_tercile": "low",
+        "episode_count": 9,
+        "mean": 190.0,
+        "median": 195.0,
+        "std_sample": 73.48469228349535,
+        "min": 30.0,
+        "max": 270.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "start_humidity_tercile": "middle",
+        "episode_count": 12,
+        "mean": 173.75,
+        "median": 150.0,
+        "std_sample": 68.42796477783307,
+        "min": 75.0,
+        "max": 285.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "start_humidity_tercile": "high",
+        "episode_count": 13,
+        "mean": 154.6153846153846,
+        "median": 150.0,
+        "std_sample": 78.75228934401258,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_humidity_tercile": "low",
+        "episode_count": 15,
+        "mean": 194.0,
+        "median": 210.0,
+        "std_sample": 61.96773353931867,
+        "min": 45.0,
+        "max": 270.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_humidity_tercile": "middle",
+        "episode_count": 9,
+        "mean": 205.0,
+        "median": 180.0,
+        "std_sample": 87.46427842267951,
+        "min": 105.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_humidity_tercile": "high",
+        "episode_count": 12,
+        "mean": 135.0,
+        "median": 165.0,
+        "std_sample": 88.1630720467888,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_humidity_tercile": "low",
+        "episode_count": 13,
+        "mean": 190.3846153846154,
+        "median": 210.0,
+        "std_sample": 92.54416824912889,
+        "min": 75.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_humidity_tercile": "middle",
+        "episode_count": 11,
+        "mean": 128.1818181818182,
+        "median": 120.0,
+        "std_sample": 92.31123244959757,
+        "min": 30.0,
+        "max": 270.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_humidity_tercile": "high",
+        "episode_count": 13,
+        "mean": 144.23076923076923,
+        "median": 150.0,
+        "std_sample": 52.86957828177096,
+        "min": 15.0,
+        "max": 195.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_humidity_tercile": "low",
+        "episode_count": 11,
+        "mean": 238.63636363636363,
+        "median": 240.0,
+        "std_sample": 41.05428778403719,
+        "min": 180.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_humidity_tercile": "middle",
+        "episode_count": 14,
+        "mean": 175.71428571428572,
+        "median": 195.0,
+        "std_sample": 68.21507680342157,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_humidity_tercile": "high",
+        "episode_count": 11,
+        "mean": 147.27272727272728,
+        "median": 150.0,
+        "std_sample": 81.28233622268851,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_humidity_tercile": "low",
+        "episode_count": 15,
+        "mean": 188.0,
+        "median": 180.0,
+        "std_sample": 57.50155277406491,
+        "min": 105.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_humidity_tercile": "middle",
+        "episode_count": 14,
+        "mean": 173.57142857142858,
+        "median": 150.0,
+        "std_sample": 91.84913574042892,
+        "min": 45.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_humidity_tercile": "high",
+        "episode_count": 12,
+        "mean": 126.25,
+        "median": 120.0,
+        "std_sample": 73.61215932167728,
+        "min": 15.0,
+        "max": 225.0
+      }
+    ],
+    "episode_duration_by_road_and_weekend": [
+      {
+        "segment_id": "amir_machmud",
+        "start_is_weekend": 0,
+        "episode_count": 34,
+        "mean": 170.73529411764707,
+        "median": 172.5,
+        "std_sample": 73.0206732136697,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_is_weekend": 0,
+        "episode_count": 33,
+        "mean": 185.45454545454547,
+        "median": 195.0,
+        "std_sample": 76.37657155056243,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "start_is_weekend": 1,
+        "episode_count": 3,
+        "mean": 85.0,
+        "median": 45.0,
+        "std_sample": 96.43650760992955,
+        "min": 15.0,
+        "max": 195.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_is_weekend": 0,
+        "episode_count": 35,
+        "mean": 159.85714285714286,
+        "median": 165.0,
+        "std_sample": 83.27387234376728,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "cibiru",
+        "start_is_weekend": 1,
+        "episode_count": 2,
+        "mean": 82.5,
+        "median": 82.5,
+        "std_sample": 10.606601717798213,
+        "min": 75.0,
+        "max": 90.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "start_is_weekend": 0,
+        "episode_count": 36,
+        "mean": 186.25,
+        "median": 195.0,
+        "std_sample": 74.04028826061041,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_is_weekend": 0,
+        "episode_count": 35,
+        "mean": 152.57142857142858,
+        "median": 150.0,
+        "std_sample": 66.33661295609984,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "start_is_weekend": 1,
+        "episode_count": 6,
+        "mean": 237.5,
+        "median": 277.5,
+        "std_sample": 105.81824039361078,
+        "min": 105.0,
+        "max": 345.0
+      }
+    ],
+    "remaining_duration_by_hour": [
+      {
+        "hour_of_day": 0,
+        "observation_count": 1,
+        "mean": 15.0,
+        "median": 15.0,
+        "std_sample": null,
+        "min": 15.0,
+        "max": 15.0
+      },
+      {
+        "hour_of_day": 4,
+        "observation_count": 3,
+        "mean": 75.0,
+        "median": 75.0,
+        "std_sample": 15.0,
+        "min": 60.0,
+        "max": 90.0
+      },
+      {
+        "hour_of_day": 5,
+        "observation_count": 8,
+        "mean": 142.5,
+        "median": 187.5,
+        "std_sample": 95.20654239224169,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "hour_of_day": 6,
+        "observation_count": 94,
+        "mean": 163.72340425531914,
+        "median": 165.0,
+        "std_sample": 34.406927364297225,
+        "min": 60.0,
+        "max": 225.0
+      },
+      {
+        "hour_of_day": 7,
+        "observation_count": 264,
+        "mean": 114.54545454545455,
+        "median": 120.0,
+        "std_sample": 36.8248064094434,
+        "min": 15.0,
+        "max": 195.0
+      },
+      {
+        "hour_of_day": 8,
+        "observation_count": 277,
+        "mean": 64.6028880866426,
+        "median": 60.0,
+        "std_sample": 31.728942445820408,
+        "min": 15.0,
+        "max": 165.0
+      },
+      {
+        "hour_of_day": 9,
+        "observation_count": 123,
+        "mean": 34.390243902439025,
+        "median": 30.0,
+        "std_sample": 20.838817084494206,
+        "min": 15.0,
+        "max": 105.0
+      },
+      {
+        "hour_of_day": 10,
+        "observation_count": 19,
+        "mean": 89.21052631578948,
+        "median": 15.0,
+        "std_sample": 127.61991265183956,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "hour_of_day": 11,
+        "observation_count": 22,
+        "mean": 203.1818181818182,
+        "median": 255.0,
+        "std_sample": 101.17812504199209,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "hour_of_day": 12,
+        "observation_count": 28,
+        "mean": 156.96428571428572,
+        "median": 195.0,
+        "std_sample": 75.77182225352011,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "hour_of_day": 13,
+        "observation_count": 27,
+        "mean": 125.55555555555556,
+        "median": 135.0,
+        "std_sample": 77.95873333093671,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "hour_of_day": 14,
+        "observation_count": 28,
+        "mean": 149.46428571428572,
+        "median": 97.5,
+        "std_sample": 127.89853679493646,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "hour_of_day": 15,
+        "observation_count": 85,
+        "mean": 195.35294117647058,
+        "median": 240.0,
+        "std_sample": 103.32792296308655,
+        "min": 15.0,
+        "max": 360.0
+      },
+      {
+        "hour_of_day": 16,
+        "observation_count": 265,
+        "mean": 193.0754716981132,
+        "median": 195.0,
+        "std_sample": 43.35671676346952,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "hour_of_day": 17,
+        "observation_count": 312,
+        "mean": 136.68269230769232,
+        "median": 135.0,
+        "std_sample": 40.534673599145535,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "hour_of_day": 18,
+        "observation_count": 312,
+        "mean": 78.41346153846153,
+        "median": 75.0,
+        "std_sample": 37.87522514706202,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "hour_of_day": 19,
+        "observation_count": 183,
+        "mean": 43.442622950819676,
+        "median": 30.0,
+        "std_sample": 28.716226942020498,
+        "min": 15.0,
+        "max": 165.0
+      },
+      {
+        "hour_of_day": 20,
+        "observation_count": 36,
+        "mean": 30.833333333333332,
+        "median": 22.5,
+        "std_sample": 22.662114388808217,
+        "min": 15.0,
+        "max": 105.0
+      },
+      {
+        "hour_of_day": 21,
+        "observation_count": 3,
+        "mean": 30.0,
+        "median": 30.0,
+        "std_sample": 15.0,
+        "min": 15.0,
+        "max": 45.0
+      },
+      {
+        "hour_of_day": 22,
+        "observation_count": 1,
+        "mean": 60.0,
+        "median": 60.0,
+        "std_sample": null,
+        "min": 60.0,
+        "max": 60.0
+      },
+      {
+        "hour_of_day": 23,
+        "observation_count": 3,
+        "mean": 30.0,
+        "median": 30.0,
+        "std_sample": 15.0,
+        "min": 15.0,
+        "max": 45.0
+      }
+    ],
+    "remaining_duration_by_hour_band": [
+      {
+        "hour_band": "00:00-05:59",
+        "observation_count": 12,
+        "mean": 115.0,
+        "median": 82.5,
+        "std_sample": 87.77554018372918,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "hour_band": "06:00-11:59",
+        "observation_count": 799,
+        "mean": 92.51564455569462,
+        "median": 90.0,
+        "std_sample": 59.35633816412912,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "hour_band": "12:00-17:59",
+        "observation_count": 745,
+        "mean": 164.2751677852349,
+        "median": 165.0,
+        "std_sample": 66.05592480939742,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "hour_band": "18:00-23:59",
+        "observation_count": 538,
+        "mean": 62.760223048327134,
+        "median": 60.0,
+        "std_sample": 38.66910836636395,
+        "min": 15.0,
+        "max": 225.0
+      }
+    ],
+    "remaining_duration_by_road": [
+      {
+        "segment_id": "amir_machmud",
+        "observation_count": 387,
+        "mean": 108.02325581395348,
+        "median": 105.0,
+        "std_sample": 68.55300869989185,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "observation_count": 425,
+        "mean": 114.31764705882352,
+        "median": 105.0,
+        "std_sample": 72.3714233588017,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "cibiru",
+        "observation_count": 384,
+        "mean": 106.796875,
+        "median": 90.0,
+        "std_sample": 73.48664922439832,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "observation_count": 447,
+        "mean": 114.93288590604027,
+        "median": 105.0,
+        "std_sample": 69.58473858787897,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "observation_count": 451,
+        "mean": 107.92682926829268,
+        "median": 90.0,
+        "std_sample": 71.4381875060275,
+        "min": 15.0,
+        "max": 345.0
+      }
+    ],
+    "remaining_duration_by_road_and_hour_band": [
+      {
+        "segment_id": "amir_machmud",
+        "hour_band": "00:00-05:59",
+        "observation_count": 1,
+        "mean": 15.0,
+        "median": 15.0,
+        "std_sample": null,
+        "min": 15.0,
+        "max": 15.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "hour_band": "06:00-11:59",
+        "observation_count": 140,
+        "mean": 75.32142857142857,
+        "median": 75.0,
+        "std_sample": 43.16277837203512,
+        "min": 15.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "hour_band": "12:00-17:59",
+        "observation_count": 138,
+        "mean": 176.52173913043478,
+        "median": 180.0,
+        "std_sample": 53.37379785703165,
+        "min": 45.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "hour_band": "18:00-23:59",
+        "observation_count": 108,
+        "mean": 63.75,
+        "median": 60.0,
+        "std_sample": 37.091230038843314,
+        "min": 15.0,
+        "max": 150.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "hour_band": "00:00-05:59",
+        "observation_count": 4,
+        "mean": 217.5,
+        "median": 217.5,
+        "std_sample": 19.364916731037084,
+        "min": 195.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "hour_band": "06:00-11:59",
+        "observation_count": 159,
+        "mean": 93.20754716981132,
+        "median": 90.0,
+        "std_sample": 54.799066271230465,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "hour_band": "12:00-17:59",
+        "observation_count": 153,
+        "mean": 169.31372549019608,
+        "median": 165.0,
+        "std_sample": 69.35335443147525,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "hour_band": "18:00-23:59",
+        "observation_count": 109,
+        "mean": 64.12844036697248,
+        "median": 60.0,
+        "std_sample": 38.88399197361661,
+        "min": 15.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "cibiru",
+        "hour_band": "06:00-11:59",
+        "observation_count": 146,
+        "mean": 86.1986301369863,
+        "median": 75.0,
+        "std_sample": 50.624734293114706,
+        "min": 15.0,
+        "max": 195.0
+      },
+      {
+        "segment_id": "cibiru",
+        "hour_band": "12:00-17:59",
+        "observation_count": 139,
+        "mean": 164.24460431654677,
+        "median": 165.0,
+        "std_sample": 76.9385075113037,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "cibiru",
+        "hour_band": "18:00-23:59",
+        "observation_count": 99,
+        "mean": 56.515151515151516,
+        "median": 45.0,
+        "std_sample": 33.32320501660742,
+        "min": 15.0,
+        "max": 150.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "hour_band": "00:00-05:59",
+        "observation_count": 7,
+        "mean": 70.71428571428571,
+        "median": 60.0,
+        "std_sample": 54.57628998540876,
+        "min": 15.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "hour_band": "06:00-11:59",
+        "observation_count": 178,
+        "mean": 98.00561797752809,
+        "median": 90.0,
+        "std_sample": 55.145774683425714,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "hour_band": "12:00-17:59",
+        "observation_count": 132,
+        "mean": 183.52272727272728,
+        "median": 180.0,
+        "std_sample": 55.69045663705888,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "hour_band": "18:00-23:59",
+        "observation_count": 130,
+        "mean": 70.84615384615384,
+        "median": 60.0,
+        "std_sample": 44.786913498826216,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "hour_band": "06:00-11:59",
+        "observation_count": 176,
+        "mean": 105.25568181818181,
+        "median": 90.0,
+        "std_sample": 78.81129340096169,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "hour_band": "12:00-17:59",
+        "observation_count": 183,
+        "mean": 136.9672131147541,
+        "median": 135.0,
+        "std_sample": 61.654915371309556,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "hour_band": "18:00-23:59",
+        "observation_count": 92,
+        "mean": 55.27173913043478,
+        "median": 45.0,
+        "std_sample": 34.30122006636337,
+        "min": 15.0,
+        "max": 165.0
+      }
+    ],
+    "remaining_duration_by_temperature_tercile": [
+      {
+        "temperature_tercile": "low",
+        "observation_count": 698,
+        "mean": 91.43982808022923,
+        "median": 90.0,
+        "std_sample": 53.19731243116203,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "temperature_tercile": "middle",
+        "observation_count": 699,
+        "mean": 82.8969957081545,
+        "median": 75.0,
+        "std_sample": 59.406792754240286,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "temperature_tercile": "high",
+        "observation_count": 697,
+        "mean": 157.36011477761838,
+        "median": 165.0,
+        "std_sample": 74.20307072981502,
+        "min": 15.0,
+        "max": 405.0
+      }
+    ],
+    "remaining_duration_by_humidity_tercile": [
+      {
+        "humidity_tercile": "low",
+        "observation_count": 699,
+        "mean": 133.4549356223176,
+        "median": 135.0,
+        "std_sample": 76.87327541776624,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "humidity_tercile": "middle",
+        "observation_count": 698,
+        "mean": 104.59169054441261,
+        "median": 90.0,
+        "std_sample": 68.87347924413636,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "humidity_tercile": "high",
+        "observation_count": 697,
+        "mean": 93.48637015781922,
+        "median": 90.0,
+        "std_sample": 60.63869966691088,
+        "min": 15.0,
+        "max": 315.0
+      }
+    ],
+    "remaining_duration_by_road_and_temperature_tercile": [
+      {
+        "segment_id": "amir_machmud",
+        "temperature_tercile": "low",
+        "observation_count": 124,
+        "mean": 77.05645161290323,
+        "median": 75.0,
+        "std_sample": 42.784257879107045,
+        "min": 15.0,
+        "max": 180.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "temperature_tercile": "middle",
+        "observation_count": 137,
+        "mean": 80.25547445255475,
+        "median": 75.0,
+        "std_sample": 56.053812012507535,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "temperature_tercile": "high",
+        "observation_count": 126,
+        "mean": 168.6904761904762,
+        "median": 172.5,
+        "std_sample": 61.53106068134558,
+        "min": 45.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "temperature_tercile": "low",
+        "observation_count": 141,
+        "mean": 102.12765957446808,
+        "median": 90.0,
+        "std_sample": 54.84795230763338,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "temperature_tercile": "middle",
+        "observation_count": 142,
+        "mean": 79.43661971830986,
+        "median": 60.0,
+        "std_sample": 56.459043686769746,
+        "min": 15.0,
+        "max": 255.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "temperature_tercile": "high",
+        "observation_count": 142,
+        "mean": 161.30281690140845,
+        "median": 165.0,
+        "std_sample": 77.31917724157283,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "cibiru",
+        "temperature_tercile": "low",
+        "observation_count": 131,
+        "mean": 87.02290076335878,
+        "median": 75.0,
+        "std_sample": 52.14173961407871,
+        "min": 15.0,
+        "max": 195.0
+      },
+      {
+        "segment_id": "cibiru",
+        "temperature_tercile": "middle",
+        "observation_count": 129,
+        "mean": 75.81395348837209,
+        "median": 75.0,
+        "std_sample": 52.10712634831315,
+        "min": 15.0,
+        "max": 255.0
+      },
+      {
+        "segment_id": "cibiru",
+        "temperature_tercile": "high",
+        "observation_count": 124,
+        "mean": 159.91935483870967,
+        "median": 165.0,
+        "std_sample": 82.75486346567591,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "temperature_tercile": "low",
+        "observation_count": 168,
+        "mean": 97.67857142857143,
+        "median": 90.0,
+        "std_sample": 55.95628334558286,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "temperature_tercile": "middle",
+        "observation_count": 155,
+        "mean": 91.74193548387096,
+        "median": 75.0,
+        "std_sample": 62.85314141584306,
+        "min": 15.0,
+        "max": 315.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "temperature_tercile": "high",
+        "observation_count": 124,
+        "mean": 167.2983870967742,
+        "median": 165.0,
+        "std_sample": 67.16500490252535,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "temperature_tercile": "low",
+        "observation_count": 134,
+        "mean": 90.0,
+        "median": 90.0,
+        "std_sample": 54.75166080496788,
+        "min": 15.0,
+        "max": 225.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "temperature_tercile": "middle",
+        "observation_count": 136,
+        "mean": 85.80882352941177,
+        "median": 75.0,
+        "std_sample": 67.12404379134172,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "temperature_tercile": "high",
+        "observation_count": 181,
+        "mean": 137.81767955801104,
+        "median": 135.0,
+        "std_sample": 75.21314097008337,
+        "min": 15.0,
+        "max": 315.0
+      }
+    ],
+    "remaining_duration_by_road_and_humidity_tercile": [
+      {
+        "segment_id": "amir_machmud",
+        "humidity_tercile": "low",
+        "observation_count": 133,
+        "mean": 132.85714285714286,
+        "median": 135.0,
+        "std_sample": 72.67165080806156,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "humidity_tercile": "middle",
+        "observation_count": 127,
+        "mean": 104.5275590551181,
+        "median": 105.0,
+        "std_sample": 63.3002202623683,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "segment_id": "amir_machmud",
+        "humidity_tercile": "high",
+        "observation_count": 127,
+        "mean": 85.51181102362204,
+        "median": 75.0,
+        "std_sample": 60.68993093203709,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "humidity_tercile": "low",
+        "observation_count": 145,
+        "mean": 135.31034482758622,
+        "median": 135.0,
+        "std_sample": 78.98712247728344,
+        "min": 15.0,
+        "max": 375.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "humidity_tercile": "middle",
+        "observation_count": 138,
+        "mean": 106.41304347826087,
+        "median": 90.0,
+        "std_sample": 70.93481414526237,
+        "min": 15.0,
+        "max": 390.0
+      },
+      {
+        "segment_id": "buahbatu",
+        "humidity_tercile": "high",
+        "observation_count": 142,
+        "mean": 100.56338028169014,
+        "median": 105.0,
+        "std_sample": 61.5177382928117,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "cibiru",
+        "humidity_tercile": "low",
+        "observation_count": 120,
+        "mean": 132.875,
+        "median": 120.0,
+        "std_sample": 80.79609801086627,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "segment_id": "cibiru",
+        "humidity_tercile": "middle",
+        "observation_count": 136,
+        "mean": 102.13235294117646,
+        "median": 90.0,
+        "std_sample": 75.1778936009417,
+        "min": 15.0,
+        "max": 375.0
+      },
+      {
+        "segment_id": "cibiru",
+        "humidity_tercile": "high",
+        "observation_count": 128,
+        "mean": 87.3046875,
+        "median": 75.0,
+        "std_sample": 55.79032154284764,
+        "min": 15.0,
+        "max": 240.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "humidity_tercile": "low",
+        "observation_count": 137,
+        "mean": 141.02189781021897,
+        "median": 150.0,
+        "std_sample": 75.09831469414773,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "humidity_tercile": "middle",
+        "observation_count": 145,
+        "mean": 110.17241379310344,
+        "median": 105.0,
+        "std_sample": 66.64690799150092,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "djunjunan",
+        "humidity_tercile": "high",
+        "observation_count": 165,
+        "mean": 97.45454545454545,
+        "median": 90.0,
+        "std_sample": 60.786557257647445,
+        "min": 15.0,
+        "max": 285.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "humidity_tercile": "low",
+        "observation_count": 164,
+        "mean": 126.40243902439025,
+        "median": 120.0,
+        "std_sample": 77.09755747264498,
+        "min": 15.0,
+        "max": 345.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "humidity_tercile": "middle",
+        "observation_count": 152,
+        "mean": 99.86842105263158,
+        "median": 90.0,
+        "std_sample": 68.09845659681208,
+        "min": 15.0,
+        "max": 300.0
+      },
+      {
+        "segment_id": "setiabudi",
+        "humidity_tercile": "high",
+        "observation_count": 135,
+        "mean": 94.55555555555556,
+        "median": 90.0,
+        "std_sample": 63.32947094795016,
+        "min": 15.0,
+        "max": 315.0
+      }
+    ],
+    "remaining_duration_by_elapsed_band": [
+      {
+        "elapsed_band": "0-15",
+        "observation_count": 359,
+        "mean": 167.29805013927577,
+        "median": 180.0,
+        "std_sample": 74.66646709893664,
+        "min": 15.0,
+        "max": 405.0
+      },
+      {
+        "elapsed_band": ">15-30",
+        "observation_count": 170,
+        "mean": 153.08823529411765,
+        "median": 150.0,
+        "std_sample": 67.37704894604718,
+        "min": 15.0,
+        "max": 375.0
+      },
+      {
+        "elapsed_band": ">30-60",
+        "observation_count": 329,
+        "mean": 135.13677811550153,
+        "median": 135.0,
+        "std_sample": 63.97810327076288,
+        "min": 15.0,
+        "max": 360.0
+      },
+      {
+        "elapsed_band": ">60-120",
+        "observation_count": 586,
+        "mean": 102.87542662116041,
+        "median": 105.0,
+        "std_sample": 57.7102977989189,
+        "min": 15.0,
+        "max": 330.0
+      },
+      {
+        "elapsed_band": ">120-240",
+        "observation_count": 593,
+        "mean": 63.84485666104553,
+        "median": 60.0,
+        "std_sample": 45.81624075492816,
+        "min": 15.0,
+        "max": 270.0
+      },
+      {
+        "elapsed_band": ">240",
+        "observation_count": 57,
+        "mean": 48.421052631578945,
+        "median": 30.0,
+        "std_sample": 37.179077914688335,
+        "min": 15.0,
+        "max": 150.0
+      }
+    ]
+  },
+  "episode_temperature_tercile_edges_celsius": [
+    23.15476626086996,
+    26.101894250074686
+  ],
+  "episode_humidity_tercile_edges_percent": [
+    74.32599459853947,
+    80.52989351243056
+  ],
+  "episode_label_weighting": {
+    "fit_observation_rows": 2094,
+    "fit_episodes": 184,
+    "mean_rows_per_episode": 11.380434782608695,
+    "forest_fit_is_row_weighted_without_episode_weights": true
+  },
+  "real_replay_comparison": {
+    "prediction_count": 10,
+    "episode_count": 5,
+    "midpoint_mae_minutes": 129.91725149850146,
+    "within_observed_recovery_interval_percent": 0.0,
+    "setiabudi_predictions_min_max": [
+      254.8457396769897,
+      264.6901681651681
+    ],
+    "cibiru_predictions_min_max": [
+      44.25703057359305,
+      78.72954774392275
+    ],
+    "skipped_prediction_count": 13,
+    "skipped_prediction_reasons": {
+      "insufficient_history: Observation gaps make the congestion duration uncertain.": 13
+    },
+    "real_elapsed_mean_median": [
+      18.379999999999995,
+      15.508333333333333
+    ],
+    "fit_elapsed_mean_median": [
+      95.53008595988538,
+      90.0
+    ],
+    "real_speed_ratio_mean": 0.7420500000000001,
+    "fit_speed_ratio_mean": 0.7482021092713887,
+    "input_audit_duplicate_segment_id_header": {
+      "present": true,
+      "values_identical": true,
+      "used_feature": "segment_id"
+    }
+  },
+  "sensitivity_analysis": {
+    "input_vectors": "Exact 10 rows from congestion_duration_input_audit.csv; direct predictions checked against its stored predictions.",
+    "counterfactual_rows": 1000,
+    "local_hours_tested": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "hour_adjustment": "Keep local minute, second, date, and weekday fixed; recalculate hour_sin and hour_cos consistently.",
+    "temperature_quantiles_celsius": {
+      "p05": 22.16166542496596,
+      "median": 24.69683932183904,
+      "p95": 26.893495203378144
+    },
+    "joint_grid": "24 local hours x 3 fit-split temperature quantiles for each real row.",
+    "all_other_features_held_fixed": true,
+    "predictions_are_saved_model_direct_outputs": true,
+    "interpretation": "Sensitivity results describe model responses to controlled inputs, not causal effects in real traffic.",
+    "by_real_prediction": [
+      {
+        "segment_id": "djunjunan",
+        "episode_id": "djunjunan_0002",
+        "prediction_timestamp": "2026-12-08T20:14:30+07:00",
+        "original_prediction_minutes": 51.35946844821845,
+        "hour_only": {
+          "minimum_prediction_minutes": 51.35946844821845,
+          "minimum_at_local_hour": 20,
+          "maximum_prediction_minutes": 176.93438977688976,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 125.57492132867131
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 41.78527316433568,
+            "change_from_original_minutes": -9.574195283882773
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 52.18605935730936,
+            "change_from_original_minutes": 0.8265909090909105
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 137.3039569805195,
+            "change_from_original_minutes": 85.94448853230105
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 41.78527316433568,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 215.24233870296376,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 173.4570655386281,
+          "maximum_absolute_interaction_minutes": 106.6436971361972,
+          "largest_interaction_signed_minutes": -106.6436971361972,
+          "largest_interaction_at_local_hour": 6,
+          "largest_interaction_at_temperature_quantile": "p95"
+        }
+      },
+      {
+        "segment_id": "setiabudi",
+        "episode_id": "setiabudi_0001",
+        "prediction_timestamp": "2026-12-08T10:58:38+07:00",
+        "original_prediction_minutes": 263.97380182317676,
+        "hour_only": {
+          "minimum_prediction_minutes": 93.17618777056278,
+          "minimum_at_local_hour": 17,
+          "maximum_prediction_minutes": 317.902338078588,
+          "maximum_at_local_hour": 13,
+          "range_minutes": 224.72615030802524
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 188.48009667415917,
+            "change_from_original_minutes": -75.49370514901759
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 193.90642107892108,
+            "change_from_original_minutes": -70.06738074425567
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 275.5889966283715,
+            "change_from_original_minutes": 11.615194805194733
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 56.76954680735929,
+          "minimum_at_local_hour": 19,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 333.2906768231767,
+          "maximum_at_local_hour": 13,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 276.5211300158174,
+          "maximum_absolute_interaction_minutes": 92.8641909132534,
+          "largest_interaction_signed_minutes": 92.8641909132534,
+          "largest_interaction_at_local_hour": 5,
+          "largest_interaction_at_temperature_quantile": "p05"
+        }
+      },
+      {
+        "segment_id": "setiabudi",
+        "episode_id": "setiabudi_0001",
+        "prediction_timestamp": "2026-12-08T10:59:34+07:00",
+        "original_prediction_minutes": 262.59942682317677,
+        "hour_only": {
+          "minimum_prediction_minutes": 100.59821158008658,
+          "minimum_at_local_hour": 17,
+          "maximum_prediction_minutes": 317.0827831543456,
+          "maximum_at_local_hour": 13,
+          "range_minutes": 216.484571574259
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 188.97792405511154,
+            "change_from_original_minutes": -73.62150276806523
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 194.40344488844494,
+            "change_from_original_minutes": -68.19598193473183
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 274.10140734265724,
+            "change_from_original_minutes": 11.501980519480469
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 59.59276379870127,
+          "minimum_at_local_hour": 19,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 331.83647904179145,
+          "maximum_at_local_hour": 13,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 272.24371524309015,
+          "maximum_absolute_interaction_minutes": 85.917613532301,
+          "largest_interaction_signed_minutes": 85.917613532301,
+          "largest_interaction_at_local_hour": 5,
+          "largest_interaction_at_temperature_quantile": "p05"
+        }
+      },
+      {
+        "segment_id": "setiabudi",
+        "episode_id": "setiabudi_0001",
+        "prediction_timestamp": "2026-12-08T11:14:33+07:00",
+        "original_prediction_minutes": 264.69016816516813,
+        "hour_only": {
+          "minimum_prediction_minutes": 93.71124053030306,
+          "minimum_at_local_hour": 18,
+          "maximum_prediction_minutes": 324.1273123751248,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 230.41607184482174
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 184.79389266983017,
+            "change_from_original_minutes": -79.89627549533796
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 192.25697032134536,
+            "change_from_original_minutes": -72.43319784382277
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 276.01813488594723,
+            "change_from_original_minutes": 11.327966720779102
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 59.68414179570427,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 339.82355290542785,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 280.1394111097236,
+          "maximum_absolute_interaction_minutes": 93.28756212537462,
+          "largest_interaction_signed_minutes": 93.28756212537462,
+          "largest_interaction_at_local_hour": 6,
+          "largest_interaction_at_temperature_quantile": "p05"
+        }
+      },
+      {
+        "segment_id": "setiabudi",
+        "episode_id": "setiabudi_0001",
+        "prediction_timestamp": "2026-12-08T11:29:33+07:00",
+        "original_prediction_minutes": 263.1168158924408,
+        "hour_only": {
+          "minimum_prediction_minutes": 95.60052353896104,
+          "minimum_at_local_hour": 18,
+          "maximum_prediction_minutes": 321.1793659465534,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 225.57884240759233
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 186.55562291874793,
+            "change_from_original_minutes": -76.56119297369287
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 193.28091242091241,
+            "change_from_original_minutes": -69.83590347152838
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 272.7627547452546,
+            "change_from_original_minutes": 9.6459388528138
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 61.48267857142856,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 335.676097548285,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 274.19341897685644,
+          "maximum_absolute_interaction_minutes": 83.70525006243741,
+          "largest_interaction_signed_minutes": 83.70525006243741,
+          "largest_interaction_at_local_hour": 17,
+          "largest_interaction_at_temperature_quantile": "p05"
+        }
+      },
+      {
+        "segment_id": "setiabudi",
+        "episode_id": "setiabudi_0001",
+        "prediction_timestamp": "2026-12-08T11:44:32+07:00",
+        "original_prediction_minutes": 254.8457396769897,
+        "hour_only": {
+          "minimum_prediction_minutes": 96.06185606060605,
+          "minimum_at_local_hour": 18,
+          "maximum_prediction_minutes": 303.9320816683317,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 207.87022560772567
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 166.65722121628372,
+            "change_from_original_minutes": -88.18851846070598
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 167.82395011238762,
+            "change_from_original_minutes": -87.02178956460207
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 263.54388496919745,
+            "change_from_original_minutes": 8.698145292207755
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 36.041273622211115,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 315.90338172244424,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 279.8621081002331,
+          "maximum_absolute_interaction_minutes": 90.1018950840826,
+          "largest_interaction_signed_minutes": 90.1018950840826,
+          "largest_interaction_at_local_hour": 5,
+          "largest_interaction_at_temperature_quantile": "p05"
+        }
+      },
+      {
+        "segment_id": "cibiru",
+        "episode_id": "cibiru_0002",
+        "prediction_timestamp": "2026-12-08T21:14:36+07:00",
+        "original_prediction_minutes": 78.72954774392275,
+        "hour_only": {
+          "minimum_prediction_minutes": 78.30039595820845,
+          "minimum_at_local_hour": 20,
+          "maximum_prediction_minutes": 203.19474993756248,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 124.89435397935402
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 78.9162144105894,
+            "change_from_original_minutes": 0.1866666666666532
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 86.32696928071931,
+            "change_from_original_minutes": 7.59742153679656
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 133.74645968614718,
+            "change_from_original_minutes": 55.016911942224425
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 78.54456262487511,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 213.46437135780886,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 134.91980873293375,
+          "maximum_absolute_interaction_minutes": 98.86404262404258,
+          "largest_interaction_signed_minutes": -98.86404262404258,
+          "largest_interaction_at_local_hour": 6,
+          "largest_interaction_at_temperature_quantile": "p95"
+        }
+      },
+      {
+        "segment_id": "cibiru",
+        "episode_id": "cibiru_0002",
+        "prediction_timestamp": "2026-12-08T21:29:42+07:00",
+        "original_prediction_minutes": 66.5279400807526,
+        "hour_only": {
+          "minimum_prediction_minutes": 66.08807400932403,
+          "minimum_at_local_hour": 20,
+          "maximum_prediction_minutes": 200.15283976440227,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 134.06476575507824
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 67.11061865218116,
+            "change_from_original_minutes": 0.5826785714285592
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 76.7516724941725,
+            "change_from_original_minutes": 10.223732413419896
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 126.94726190476193,
+            "change_from_original_minutes": 60.41932182400933
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 66.5620025807526,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 219.47620712620707,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 152.91420454545448,
+          "maximum_absolute_interaction_minutes": 97.43633439477186,
+          "largest_interaction_signed_minutes": -97.43633439477186,
+          "largest_interaction_at_local_hour": 15,
+          "largest_interaction_at_temperature_quantile": "p95"
+        }
+      },
+      {
+        "segment_id": "cibiru",
+        "episode_id": "cibiru_0002",
+        "prediction_timestamp": "2026-12-08T21:44:37+07:00",
+        "original_prediction_minutes": 50.314242424242394,
+        "hour_only": {
+          "minimum_prediction_minutes": 49.49331304112551,
+          "minimum_at_local_hour": 20,
+          "maximum_prediction_minutes": 165.5002251914752,
+          "maximum_at_local_hour": 14,
+          "range_minutes": 116.0069121503497
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 52.233064123376586,
+            "change_from_original_minutes": 1.9188216991341918
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 60.1846090367965,
+            "change_from_original_minutes": 9.870366612554108
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 127.65466314935067,
+            "change_from_original_minutes": 77.34042072510827
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 51.412134740259695,
+          "minimum_at_local_hour": 20,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 219.33173472360974,
+          "maximum_at_local_hour": 14,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 167.91959998335005,
+          "maximum_absolute_interaction_minutes": 105.60733360389611,
+          "largest_interaction_signed_minutes": -105.60733360389611,
+          "largest_interaction_at_local_hour": 5,
+          "largest_interaction_at_temperature_quantile": "p95"
+        }
+      },
+      {
+        "segment_id": "cibiru",
+        "episode_id": "cibiru_0002",
+        "prediction_timestamp": "2026-12-08T21:59:37+07:00",
+        "original_prediction_minutes": 44.25703057359305,
+        "hour_only": {
+          "minimum_prediction_minutes": 44.25703057359305,
+          "minimum_at_local_hour": 21,
+          "maximum_prediction_minutes": 162.44215586496847,
+          "maximum_at_local_hour": 5,
+          "range_minutes": 118.18512529137541
+        },
+        "temperature_only": {
+          "p05": {
+            "temperature_c": 22.16166542496596,
+            "prediction_minutes": 45.604664502164475,
+            "change_from_original_minutes": 1.347633928571426
+          },
+          "median": {
+            "temperature_c": 24.69683932183904,
+            "prediction_minutes": 53.38945616883114,
+            "change_from_original_minutes": 9.13242559523809
+          },
+          "p95": {
+            "temperature_c": 26.893495203378144,
+            "prediction_minutes": 128.61635281385284,
+            "change_from_original_minutes": 84.35932224025979
+          }
+        },
+        "joint_hour_temperature": {
+          "minimum_prediction_minutes": 45.312916666666645,
+          "minimum_at_local_hour": 19,
+          "minimum_at_temperature_quantile": "p05",
+          "maximum_prediction_minutes": 230.97609890109888,
+          "maximum_at_local_hour": 13,
+          "maximum_at_temperature_quantile": "p95",
+          "range_minutes": 185.66318223443224,
+          "maximum_absolute_interaction_minutes": 120.59749323593081,
+          "largest_interaction_signed_minutes": -120.59749323593081,
+          "largest_interaction_at_local_hour": 5,
+          "largest_interaction_at_temperature_quantile": "p95"
+        }
+      }
+    ]
+  },
+  "random_forest_feature_importance": {
+    "importance_values_are_from_saved_unchanged_model": true,
+    "transformed_feature_importance": [
+      {
+        "transformed_feature": "numeric__elapsed_congestion_minutes",
+        "importance": 0.2523639877398626
+      },
+      {
+        "transformed_feature": "numeric__temperature",
+        "importance": 0.16430465505552533
+      },
+      {
+        "transformed_feature": "numeric__hour_sin",
+        "importance": 0.1406779035187202
+      },
+      {
+        "transformed_feature": "numeric__hour_cos",
+        "importance": 0.11703189921792091
+      },
+      {
+        "transformed_feature": "numeric__current_speed_ratio",
+        "importance": 0.1114872505054719
+      },
+      {
+        "transformed_feature": "numeric__speed_ratio_change_30m",
+        "importance": 0.046980520205101184
+      },
+      {
+        "transformed_feature": "numeric__current_speed",
+        "importance": 0.03446800069587895
+      },
+      {
+        "transformed_feature": "numeric__humidity",
+        "importance": 0.027416520155205355
+      },
+      {
+        "transformed_feature": "numeric__day_of_week_sin",
+        "importance": 0.02402399714003871
+      },
+      {
+        "transformed_feature": "numeric__wind_speed",
+        "importance": 0.02051466017793368
+      },
+      {
+        "transformed_feature": "numeric__speed_ratio_change_15m",
+        "importance": 0.019814181119486844
+      },
+      {
+        "transformed_feature": "numeric__is_weekend",
+        "importance": 0.008582605450175317
+      },
+      {
+        "transformed_feature": "numeric__free_flow_speed",
+        "importance": 0.008267073307743778
+      },
+      {
+        "transformed_feature": "numeric__day_of_week_cos",
+        "importance": 0.006689391689159355
+      },
+      {
+        "transformed_feature": "numeric__precipitation",
+        "importance": 0.005562601651857297
+      },
+      {
+        "transformed_feature": "categorical__segment_id_setiabudi",
+        "importance": 0.003915851399799733
+      },
+      {
+        "transformed_feature": "categorical__segment_id_cibiru",
+        "importance": 0.0030786022878753426
+      },
+      {
+        "transformed_feature": "categorical__segment_id_djunjunan",
+        "importance": 0.002795946617296773
+      },
+      {
+        "transformed_feature": "categorical__segment_id_amir_machmud",
+        "importance": 0.0010427549958698138
+      },
+      {
+        "transformed_feature": "categorical__segment_id_buahbatu",
+        "importance": 0.0009815970690769807
+      },
+      {
+        "transformed_feature": "numeric__has_15m_history",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "numeric__has_30m_history",
+        "importance": 0.0
+      }
+    ],
+    "aggregated_by_input_feature": [
+      {
+        "feature_or_group": "elapsed_congestion_minutes",
+        "importance": 0.2523639877398626
+      },
+      {
+        "feature_or_group": "temperature",
+        "importance": 0.16430465505552533
+      },
+      {
+        "feature_or_group": "hour_sin",
+        "importance": 0.1406779035187202
+      },
+      {
+        "feature_or_group": "hour_cos",
+        "importance": 0.11703189921792091
+      },
+      {
+        "feature_or_group": "current_speed_ratio",
+        "importance": 0.1114872505054719
+      },
+      {
+        "feature_or_group": "speed_ratio_change_30m",
+        "importance": 0.046980520205101184
+      },
+      {
+        "feature_or_group": "current_speed",
+        "importance": 0.03446800069587895
+      },
+      {
+        "feature_or_group": "humidity",
+        "importance": 0.027416520155205355
+      },
+      {
+        "feature_or_group": "day_of_week_sin",
+        "importance": 0.02402399714003871
+      },
+      {
+        "feature_or_group": "wind_speed",
+        "importance": 0.02051466017793368
+      },
+      {
+        "feature_or_group": "speed_ratio_change_15m",
+        "importance": 0.019814181119486844
+      },
+      {
+        "feature_or_group": "segment_id (one-hot)",
+        "importance": 0.011814752369918644
+      },
+      {
+        "feature_or_group": "is_weekend",
+        "importance": 0.008582605450175317
+      },
+      {
+        "feature_or_group": "free_flow_speed",
+        "importance": 0.008267073307743778
+      },
+      {
+        "feature_or_group": "day_of_week_cos",
+        "importance": 0.006689391689159355
+      },
+      {
+        "feature_or_group": "precipitation",
+        "importance": 0.005562601651857297
+      },
+      {
+        "feature_or_group": "has_15m_history",
+        "importance": 0.0
+      },
+      {
+        "feature_or_group": "has_30m_history",
+        "importance": 0.0
+      }
+    ]
+  },
+  "same_road_elapsed_matched_training_targets": [
+    {
+      "segment_id": "djunjunan",
+      "episode_id": "djunjunan_0002",
+      "prediction_timestamp": "2026-12-08T20:14:30+07:00",
+      "real_elapsed_congestion_minutes": 0.0,
+      "real_prediction_minutes": 51.35946844821845,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        330.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 70,
+          "mean_target_minutes": 183.85714285714286,
+          "median_target_minutes": 195.0
+        },
+        "30": {
+          "count": 103,
+          "mean_target_minutes": 179.85436893203882,
+          "median_target_minutes": 180.0
+        },
+        "60": {
+          "count": 168,
+          "mean_target_minutes": 168.75,
+          "median_target_minutes": 180.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.0,
+        "mean_target_minutes": 180.75,
+        "median_target_minutes": 195.0,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 285.0
+      }
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T10:58:38+07:00",
+      "real_elapsed_congestion_minutes": 0.0,
+      "real_prediction_minutes": 263.97380182317676,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        330.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 80,
+          "mean_target_minutes": 161.4375,
+          "median_target_minutes": 157.5
+        },
+        "30": {
+          "count": 119,
+          "mean_target_minutes": 155.2941176470588,
+          "median_target_minutes": 150.0
+        },
+        "60": {
+          "count": 194,
+          "mean_target_minutes": 143.659793814433,
+          "median_target_minutes": 135.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.0,
+        "mean_target_minutes": 131.25,
+        "median_target_minutes": 120.0,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 225.0
+      }
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T10:59:34+07:00",
+      "real_elapsed_congestion_minutes": 0.9333333333333332,
+      "real_prediction_minutes": 262.59942682317677,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        330.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 80,
+          "mean_target_minutes": 161.4375,
+          "median_target_minutes": 157.5
+        },
+        "30": {
+          "count": 119,
+          "mean_target_minutes": 155.2941176470588,
+          "median_target_minutes": 150.0
+        },
+        "60": {
+          "count": 194,
+          "mean_target_minutes": 143.659793814433,
+          "median_target_minutes": 135.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.9333333333333332,
+        "mean_target_minutes": 131.25,
+        "median_target_minutes": 120.0,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 225.0
+      }
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:14:33+07:00",
+      "real_elapsed_congestion_minutes": 15.916666666666666,
+      "real_prediction_minutes": 264.69016816516813,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        330.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 78,
+          "mean_target_minutes": 150.19230769230768,
+          "median_target_minutes": 150.0
+        },
+        "30": {
+          "count": 157,
+          "mean_target_minutes": 149.42675159235668,
+          "median_target_minutes": 150.0
+        },
+        "60": {
+          "count": 231,
+          "mean_target_minutes": 137.33766233766235,
+          "median_target_minutes": 135.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.9166666666666661,
+        "mean_target_minutes": 124.5,
+        "median_target_minutes": 105.0,
+        "min_target_minutes": 30.0,
+        "max_target_minutes": 210.0
+      }
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:29:33+07:00",
+      "real_elapsed_congestion_minutes": 30.916666666666668,
+      "real_prediction_minutes": 263.1168158924408,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        330.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 77,
+          "mean_target_minutes": 136.94805194805195,
+          "median_target_minutes": 135.0
+        },
+        "30": {
+          "count": 153,
+          "mean_target_minutes": 137.94117647058823,
+          "median_target_minutes": 135.0
+        },
+        "60": {
+          "count": 265,
+          "mean_target_minutes": 132.16981132075472,
+          "median_target_minutes": 120.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.9166666666666679,
+        "mean_target_minutes": 109.5,
+        "median_target_minutes": 90.0,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 195.0
+      }
+    },
+    {
+      "segment_id": "setiabudi",
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:44:32+07:00",
+      "real_elapsed_congestion_minutes": 45.9,
+      "real_prediction_minutes": 254.8457396769897,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        330.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 75,
+          "mean_target_minutes": 125.2,
+          "median_target_minutes": 120.0
+        },
+        "30": {
+          "count": 151,
+          "mean_target_minutes": 124.56953642384106,
+          "median_target_minutes": 120.0
+        },
+        "60": {
+          "count": 296,
+          "mean_target_minutes": 127.75337837837837,
+          "median_target_minutes": 120.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.8999999999999986,
+        "mean_target_minutes": 103.5,
+        "median_target_minutes": 82.5,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 180.0
+      }
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:14:36+07:00",
+      "real_elapsed_congestion_minutes": 0.0,
+      "real_prediction_minutes": 78.72954774392275,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        390.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 73,
+          "mean_target_minutes": 150.2054794520548,
+          "median_target_minutes": 165.0
+        },
+        "30": {
+          "count": 106,
+          "mean_target_minutes": 147.45283018867926,
+          "median_target_minutes": 150.0
+        },
+        "60": {
+          "count": 170,
+          "mean_target_minutes": 138.1764705882353,
+          "median_target_minutes": 135.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.0,
+        "mean_target_minutes": 149.25,
+        "median_target_minutes": 157.5,
+        "min_target_minutes": 30.0,
+        "max_target_minutes": 270.0
+      }
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:29:42+07:00",
+      "real_elapsed_congestion_minutes": 15.1,
+      "real_prediction_minutes": 66.5279400807526,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        390.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 69,
+          "mean_target_minutes": 143.04347826086956,
+          "median_target_minutes": 150.0
+        },
+        "30": {
+          "count": 138,
+          "mean_target_minutes": 143.47826086956522,
+          "median_target_minutes": 150.0
+        },
+        "60": {
+          "count": 199,
+          "mean_target_minutes": 134.17085427135677,
+          "median_target_minutes": 135.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.09999999999999964,
+        "mean_target_minutes": 134.25,
+        "median_target_minutes": 142.5,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 255.0
+      }
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:44:37+07:00",
+      "real_elapsed_congestion_minutes": 30.016666666666666,
+      "real_prediction_minutes": 50.314242424242394,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        390.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 65,
+          "mean_target_minutes": 135.92307692307693,
+          "median_target_minutes": 135.0
+        },
+        "30": {
+          "count": 133,
+          "mean_target_minutes": 133.30827067669173,
+          "median_target_minutes": 135.0
+        },
+        "60": {
+          "count": 226,
+          "mean_target_minutes": 130.4203539823009,
+          "median_target_minutes": 127.5
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.01666666666666572,
+        "mean_target_minutes": 129.0,
+        "median_target_minutes": 142.5,
+        "min_target_minutes": 15.0,
+        "max_target_minutes": 240.0
+      }
+    },
+    {
+      "segment_id": "cibiru",
+      "episode_id": "cibiru_0002",
+      "prediction_timestamp": "2026-12-08T21:59:37+07:00",
+      "real_elapsed_congestion_minutes": 45.016666666666666,
+      "real_prediction_minutes": 44.25703057359305,
+      "fit_elapsed_training_range_same_road_minutes": [
+        0.0,
+        390.0
+      ],
+      "same_road_rows_within_elapsed_distance": {
+        "15": {
+          "count": 64,
+          "mean_target_minutes": 122.8125,
+          "median_target_minutes": 120.0
+        },
+        "30": {
+          "count": 126,
+          "mean_target_minutes": 124.88095238095238,
+          "median_target_minutes": 120.0
+        },
+        "60": {
+          "count": 250,
+          "mean_target_minutes": 127.38,
+          "median_target_minutes": 120.0
+        }
+      },
+      "nearest_20_same_road_training_rows": {
+        "count": 20,
+        "mean_absolute_elapsed_distance_minutes": 0.01666666666666572,
+        "mean_target_minutes": 121.5,
+        "median_target_minutes": 135.0,
+        "min_target_minutes": 30.0,
+        "max_target_minutes": 225.0
+      }
+    }
+  ],
+  "setiabudi_terminal_leaves": [
+    {
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T10:58:38+07:00",
+      "forest_prediction_minutes": 263.97380182317676,
+      "tree_leaf_prediction_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 50.0,
+        "0.25": 154.82142857142856,
+        "0.5": 300.0,
+        "0.75": 379.2857142857143,
+        "0.9": 387.05,
+        "1": 397.5
+      },
+      "bootstrap_leaf_sample_count_quantiles": {
+        "0": 3.0,
+        "0.1": 3.0,
+        "0.25": 3.0,
+        "0.5": 4.0,
+        "0.75": 5.0,
+        "0.9": 5.0,
+        "1": 5.0
+      },
+      "all_fit_rows_routed_to_leaf_count_quantiles": {
+        "0": 3.0,
+        "0.1": 4.0,
+        "0.25": 5.0,
+        "0.5": 6.0,
+        "0.75": 8.0,
+        "0.9": 9.0,
+        "1": 16.0
+      },
+      "routed_fit_target_mean_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 45.0,
+        "0.25": 174.0,
+        "0.5": 280.9821428571429,
+        "0.75": 365.625,
+        "0.9": 384.0,
+        "1": 390.0
+      },
+      "mean_setiabudi_share_of_rows_routed_to_leaf": 0.19636614080364084,
+      "top_terminal_path_features_by_tree_count": [
+        {
+          "feature": "numeric__elapsed_congestion_minutes",
+          "tree_count": 393
+        },
+        {
+          "feature": "numeric__hour_sin",
+          "tree_count": 337
+        },
+        {
+          "feature": "numeric__temperature",
+          "tree_count": 336
+        },
+        {
+          "feature": "numeric__hour_cos",
+          "tree_count": 321
+        },
+        {
+          "feature": "numeric__day_of_week_sin",
+          "tree_count": 222
+        },
+        {
+          "feature": "numeric__humidity",
+          "tree_count": 175
+        },
+        {
+          "feature": "numeric__is_weekend",
+          "tree_count": 131
+        },
+        {
+          "feature": "numeric__current_speed_ratio",
+          "tree_count": 94
+        },
+        {
+          "feature": "numeric__current_speed",
+          "tree_count": 92
+        },
+        {
+          "feature": "numeric__speed_ratio_change_30m",
+          "tree_count": 83
+        },
+        {
+          "feature": "numeric__precipitation",
+          "tree_count": 72
+        },
+        {
+          "feature": "numeric__speed_ratio_change_15m",
+          "tree_count": 43
+        }
+      ]
+    },
+    {
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T10:59:34+07:00",
+      "forest_prediction_minutes": 262.59942682317677,
+      "tree_leaf_prediction_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 49.87500000000001,
+        "0.25": 152.875,
+        "0.5": 298.125,
+        "0.75": 379.2857142857143,
+        "0.9": 387.05,
+        "1": 397.5
+      },
+      "bootstrap_leaf_sample_count_quantiles": {
+        "0": 3.0,
+        "0.1": 3.0,
+        "0.25": 3.0,
+        "0.5": 4.0,
+        "0.75": 5.0,
+        "0.9": 5.0,
+        "1": 5.0
+      },
+      "all_fit_rows_routed_to_leaf_count_quantiles": {
+        "0": 3.0,
+        "0.1": 4.0,
+        "0.25": 5.0,
+        "0.5": 6.0,
+        "0.75": 8.0,
+        "0.9": 9.0,
+        "1": 16.0
+      },
+      "routed_fit_target_mean_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 45.0,
+        "0.25": 172.5,
+        "0.5": 280.7142857142857,
+        "0.75": 365.625,
+        "0.9": 384.0,
+        "1": 390.0
+      },
+      "mean_setiabudi_share_of_rows_routed_to_leaf": 0.19313995032745035,
+      "top_terminal_path_features_by_tree_count": [
+        {
+          "feature": "numeric__elapsed_congestion_minutes",
+          "tree_count": 393
+        },
+        {
+          "feature": "numeric__hour_sin",
+          "tree_count": 337
+        },
+        {
+          "feature": "numeric__temperature",
+          "tree_count": 336
+        },
+        {
+          "feature": "numeric__hour_cos",
+          "tree_count": 321
+        },
+        {
+          "feature": "numeric__day_of_week_sin",
+          "tree_count": 222
+        },
+        {
+          "feature": "numeric__humidity",
+          "tree_count": 175
+        },
+        {
+          "feature": "numeric__is_weekend",
+          "tree_count": 131
+        },
+        {
+          "feature": "numeric__current_speed_ratio",
+          "tree_count": 94
+        },
+        {
+          "feature": "numeric__current_speed",
+          "tree_count": 92
+        },
+        {
+          "feature": "numeric__speed_ratio_change_30m",
+          "tree_count": 81
+        },
+        {
+          "feature": "numeric__precipitation",
+          "tree_count": 72
+        },
+        {
+          "feature": "numeric__speed_ratio_change_15m",
+          "tree_count": 42
+        }
+      ]
+    },
+    {
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:14:33+07:00",
+      "forest_prediction_minutes": 264.69016816516813,
+      "tree_leaf_prediction_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 50.0,
+        "0.25": 152.41071428571428,
+        "0.5": 306.25,
+        "0.75": 379.625,
+        "0.9": 387.5,
+        "1": 397.5
+      },
+      "bootstrap_leaf_sample_count_quantiles": {
+        "0": 3.0,
+        "0.1": 3.0,
+        "0.25": 3.0,
+        "0.5": 4.0,
+        "0.75": 5.0,
+        "0.9": 5.0,
+        "1": 5.0
+      },
+      "all_fit_rows_routed_to_leaf_count_quantiles": {
+        "0": 3.0,
+        "0.1": 4.0,
+        "0.25": 5.0,
+        "0.5": 6.0,
+        "0.75": 8.0,
+        "0.9": 9.0,
+        "1": 16.0
+      },
+      "routed_fit_target_mean_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 45.0,
+        "0.25": 178.5,
+        "0.5": 282.5,
+        "0.75": 365.625,
+        "0.9": 384.0,
+        "1": 390.0
+      },
+      "mean_setiabudi_share_of_rows_routed_to_leaf": 0.19044474275724277,
+      "top_terminal_path_features_by_tree_count": [
+        {
+          "feature": "numeric__elapsed_congestion_minutes",
+          "tree_count": 393
+        },
+        {
+          "feature": "numeric__hour_sin",
+          "tree_count": 337
+        },
+        {
+          "feature": "numeric__temperature",
+          "tree_count": 336
+        },
+        {
+          "feature": "numeric__hour_cos",
+          "tree_count": 321
+        },
+        {
+          "feature": "numeric__day_of_week_sin",
+          "tree_count": 222
+        },
+        {
+          "feature": "numeric__humidity",
+          "tree_count": 177
+        },
+        {
+          "feature": "numeric__is_weekend",
+          "tree_count": 131
+        },
+        {
+          "feature": "numeric__current_speed",
+          "tree_count": 96
+        },
+        {
+          "feature": "numeric__current_speed_ratio",
+          "tree_count": 96
+        },
+        {
+          "feature": "numeric__speed_ratio_change_30m",
+          "tree_count": 81
+        },
+        {
+          "feature": "numeric__precipitation",
+          "tree_count": 73
+        },
+        {
+          "feature": "numeric__speed_ratio_change_15m",
+          "tree_count": 41
+        }
+      ]
+    },
+    {
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:29:33+07:00",
+      "forest_prediction_minutes": 263.1168158924408,
+      "tree_leaf_prediction_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 50.0,
+        "0.25": 151.875,
+        "0.5": 303.75,
+        "0.75": 378.0,
+        "0.9": 385.7142857142857,
+        "1": 395.0
+      },
+      "bootstrap_leaf_sample_count_quantiles": {
+        "0": 3.0,
+        "0.1": 3.0,
+        "0.25": 3.0,
+        "0.5": 4.0,
+        "0.75": 4.0,
+        "0.9": 5.0,
+        "1": 5.0
+      },
+      "all_fit_rows_routed_to_leaf_count_quantiles": {
+        "0": 3.0,
+        "0.1": 4.0,
+        "0.25": 5.0,
+        "0.5": 6.0,
+        "0.75": 8.0,
+        "0.9": 9.0,
+        "1": 16.0
+      },
+      "routed_fit_target_mean_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 49.80000000000001,
+        "0.25": 178.75,
+        "0.5": 278.57142857142856,
+        "0.75": 363.75,
+        "0.9": 384.0,
+        "1": 390.0
+      },
+      "mean_setiabudi_share_of_rows_routed_to_leaf": 0.19587980075480074,
+      "top_terminal_path_features_by_tree_count": [
+        {
+          "feature": "numeric__elapsed_congestion_minutes",
+          "tree_count": 393
+        },
+        {
+          "feature": "numeric__hour_sin",
+          "tree_count": 334
+        },
+        {
+          "feature": "numeric__temperature",
+          "tree_count": 333
+        },
+        {
+          "feature": "numeric__hour_cos",
+          "tree_count": 317
+        },
+        {
+          "feature": "numeric__day_of_week_sin",
+          "tree_count": 219
+        },
+        {
+          "feature": "numeric__humidity",
+          "tree_count": 174
+        },
+        {
+          "feature": "numeric__is_weekend",
+          "tree_count": 134
+        },
+        {
+          "feature": "numeric__current_speed",
+          "tree_count": 96
+        },
+        {
+          "feature": "numeric__current_speed_ratio",
+          "tree_count": 92
+        },
+        {
+          "feature": "numeric__speed_ratio_change_30m",
+          "tree_count": 85
+        },
+        {
+          "feature": "numeric__precipitation",
+          "tree_count": 73
+        },
+        {
+          "feature": "numeric__speed_ratio_change_15m",
+          "tree_count": 44
+        }
+      ]
+    },
+    {
+      "episode_id": "setiabudi_0001",
+      "prediction_timestamp": "2026-12-08T11:44:32+07:00",
+      "forest_prediction_minutes": 254.8457396769897,
+      "tree_leaf_prediction_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 49.87500000000001,
+        "0.25": 113.4375,
+        "0.5": 324.375,
+        "0.75": 376.9419642857143,
+        "0.9": 385.0,
+        "1": 395.0
+      },
+      "bootstrap_leaf_sample_count_quantiles": {
+        "0": 3.0,
+        "0.1": 3.0,
+        "0.25": 3.0,
+        "0.5": 4.0,
+        "0.75": 4.0,
+        "0.9": 5.0,
+        "1": 6.0
+      },
+      "all_fit_rows_routed_to_leaf_count_quantiles": {
+        "0": 3.0,
+        "0.1": 4.0,
+        "0.25": 5.0,
+        "0.5": 6.0,
+        "0.75": 8.0,
+        "0.9": 9.0,
+        "1": 16.0
+      },
+      "routed_fit_target_mean_quantiles_minutes": {
+        "0": 15.0,
+        "0.1": 48.675000000000004,
+        "0.25": 147.5,
+        "0.5": 280.25,
+        "0.75": 363.0,
+        "0.9": 384.0,
+        "1": 390.0
+      },
+      "mean_setiabudi_share_of_rows_routed_to_leaf": 0.18172073412698414,
+      "top_terminal_path_features_by_tree_count": [
+        {
+          "feature": "numeric__elapsed_congestion_minutes",
+          "tree_count": 393
+        },
+        {
+          "feature": "numeric__temperature",
+          "tree_count": 337
+        },
+        {
+          "feature": "numeric__hour_sin",
+          "tree_count": 335
+        },
+        {
+          "feature": "numeric__hour_cos",
+          "tree_count": 308
+        },
+        {
+          "feature": "numeric__day_of_week_sin",
+          "tree_count": 214
+        },
+        {
+          "feature": "numeric__humidity",
+          "tree_count": 173
+        },
+        {
+          "feature": "numeric__is_weekend",
+          "tree_count": 129
+        },
+        {
+          "feature": "numeric__current_speed",
+          "tree_count": 92
+        },
+        {
+          "feature": "numeric__current_speed_ratio",
+          "tree_count": 85
+        },
+        {
+          "feature": "numeric__speed_ratio_change_30m",
+          "tree_count": 83
+        },
+        {
+          "feature": "numeric__precipitation",
+          "tree_count": 70
+        },
+        {
+          "feature": "numeric__speed_ratio_change_15m",
+          "tree_count": 43
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    "Add an explicit episode-level simulator calibrated to observed episode starts and interval-censored durations; do not rely only on threshold crossings of a smooth daily traffic curve.",
+    "Keep temperature and humidity out of the traffic-generation mechanism unless calibrated evidence supports a direct effect. Otherwise break their deterministic hour linkage and validate on independent real episodes.",
+    "Calibrate road profiles from real observations; Setiabudi's weekend coefficient is 0.24 versus 0.08-0.12 elsewhere, with only six Setiabudi weekend training episodes.",
+    "Use episode-balanced sampling or weighting; row-wise training gives long synthetic episodes more correlated examples and greater effective weight.",
+    "Validate joint support by road, local hour, weather, elapsed time, and lag features; marginal feature ranges hide sparse combinations.",
+    "Collect a larger independent set of real recovered episodes before changing or assessing the model."
+  ]
+}

@@ -1,0 +1,17 @@
+﻿segment_id,segment_name,latitude,longitude,admin_region,osm_highway,tomtom_frc,active,source
+djunjunan,Dr. Djunjunan,-6.892643,107.585073,Kota Bandung,,FRC1,true,existing_pilot
+buahbatu,Buah Batu,-6.95793,107.63960,Kota Bandung,,FRC3,true,existing_pilot
+setiabudi,Dr. Setiabudi,-6.87078,107.59362,Kota Bandung,,FRC2,true,existing_pilot
+amir_machmud,Amir Machmud,-6.87724,107.548151,Kota Cimahi,,FRC2,true,existing_pilot
+cibiru,Jalan Cibiru,-6.934598,107.719654,Kota Bandung,,FRC1,true,existing_pilot
+soekarno_hatta_kopo,Jalan Layang Kopo - Soekarno-Hatta,-6.9463890,107.5914524,Kota Bandung,trunk,FRC2,true,osm_tomtom_validated
+ir_djuanda,Jalan Ir. H. Djuanda,-6.8826941,107.6150443,Kota Bandung,primary,FRC3,true,osm_tomtom_validated
+kolonel_masturi,Jalan Kolonel Masturi,-6.8530077,107.5471616,Kota Cimahi,primary,FRC4,true,osm_tomtom_validated
+kerkof,Jalan Kerkof,-6.8963166,107.5123129,Kota Cimahi,primary,FRC4,true,osm_tomtom_validated
+tol_padalarang,Jalan Tol Cikampek-Purwakarta-Padalarang,-6.7782621,107.4399208,Kabupaten Bandung Barat,motorway,FRC0,true,osm_tomtom_validated
+ciparay_kertasari,Jalan Ciparay - Kertasari,-7.2195613,107.6561333,Kabupaten Bandung,secondary,FRC3,true,osm_tomtom_validated
+banjaran_pangalengan,Jalan Raya Banjaran - Pangalengan,-7.1499789,107.5589745,Kabupaten Bandung,primary,FRC3,true,osm_tomtom_validated
+cicalengka,Jalan Raya Cicalengka,-6.9649030,107.8038530,Kecamatan Cimanggung,trunk,FRC1,true,osm_tomtom_validated
+jatinangor,Jalan Raya Jatinangor,-6.9368049,107.7615851,Kecamatan Jatinangor,trunk,FRC2,true,osm_tomtom_validated
+bandung_sumedang,Jalan Raya Bandung - Sumedang,-6.9137103,107.7943029,Kecamatan Tanjungsari,trunk,FRC3,true,osm_tomtom_validated
+pamulihan,Jalan Lebakjati - Rancakalong - Selaawi,-6.8672875,107.8343013,Kecamatan Pamulihan,primary,FRC3,true,osm_tomtom_validated

@@ -31,10 +31,18 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 MODEL_DIR = BASE_DIR / "models"
 
-MODEL_FILE = MODEL_DIR / "date_traffic_forecaster.joblib"
+MODEL_FILE = (
+    MODEL_DIR / "date_traffic_forecaster_16roads.joblib"
+    if (MODEL_DIR / "date_traffic_forecaster_16roads.joblib").exists()
+    else MODEL_DIR / "date_traffic_forecaster.joblib"
+)
 HOLIDAY_FILE = DATA_DIR / "indonesia_holidays.csv"
 EVENT_FILE = DATA_DIR / "bandung_events.csv"
-CLIMATE_FILE = DATA_DIR / "date_weather_climatology.csv"
+CLIMATE_FILE = (
+    DATA_DIR / "date_weather_climatology_16roads.csv"
+    if (DATA_DIR / "date_weather_climatology_16roads.csv").exists()
+    else DATA_DIR / "date_weather_climatology.csv"
+)
 
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -57,37 +65,16 @@ VERIFIED_EVENT_STATUSES = {
     "verified_by_user",
 }
 
+from scripts.road_profiles_16 import build_16_road_profiles
+
 SEGMENTS = {
-    "djunjunan": {
-        "name": "Dr. Djunjunan",
-        "latitude": -6.892643,
-        "longitude": 107.585073,
-        "free_flow_speed": 43,
-    },
-    "buahbatu": {
-        "name": "Buah Batu",
-        "latitude": -6.95793,
-        "longitude": 107.63960,
-        "free_flow_speed": 33,
-    },
-    "setiabudi": {
-        "name": "Dr. Setiabudi",
-        "latitude": -6.87078,
-        "longitude": 107.59362,
-        "free_flow_speed": 36,
-    },
-    "amir_machmud": {
-        "name": "Amir Machmud",
-        "latitude": -6.87724,
-        "longitude": 107.548151,
-        "free_flow_speed": 40,
-    },
-    "cibiru": {
-        "name": "Jalan Cibiru",
-        "latitude": -6.934598,
-        "longitude": 107.719654,
-        "free_flow_speed": 35,
-    },
+    seg_id: {
+        "name": profile["name"],
+        "latitude": profile["latitude"],
+        "longitude": profile["longitude"],
+        "free_flow_speed": profile["free_flow_speed"],
+    }
+    for seg_id, profile in build_16_road_profiles().items()
 }
 
 

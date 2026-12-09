@@ -4,36 +4,38 @@
 !.env.example
 .streamlit/secrets.toml
 
-# Python
+# Python & IDE
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.vscode/
 
-# Logs
+# Logs & local backups
 logs/
 *.log
+*.bak
+*.tmp
+*_backup.py
+archive/
+traffic_nb.zip
+.DS_Store
+Thumbs.db
 
-# Local traffic collection
+# Live local snapshot cache (synced via Supabase)
 data/traffic_snapshots.csv
 data/traffic_pilot_observations.csv
 data/traffic_observations.csv
 
-# Trained model binaries
-models/*.joblib
-
-# Generated test predictions
+# Large regenerable training datasets & raw OSM inventory
+data/road_inventory/
+data/synthetic_*_training.csv
+data/synthetic_local_events*.csv
+data/synthetic_congestion_episodes.csv
+data/congestion_duration_inference_audit.csv
+data/congestion_duration_sensitivity.csv
+data/real_congestion_duration_replay.csv
 data/*test_predictions.csv
 
-# Backups and temporary files
-*.bak
-*.tmp
-.DS_Store
-Thumbs.db
-
-@'
-
-# Local backups and legacy artifacts
-*_backup.py
-traffic_nb.zip
-'@ | Add-Content .gitignore
+# Large trained model binaries (rebuilt via bootstrap_models.py)
+models/*.joblib
