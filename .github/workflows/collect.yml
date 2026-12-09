@@ -18,7 +18,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install collector dependencies
-        run: pip install requests python-dotenv
+        run: pip install requests python-dotenv pandas
 
       - name: Run 16-corridor collector
         env:
