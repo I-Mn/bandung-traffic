@@ -531,15 +531,22 @@ with bot_col2:
             dur_model,
             now=sim_ts,
         )
-        if dur_res["status"] == "ok" and dur_res["prediction"] is not None:
-            rem_min = float(dur_res["prediction"]["remaining_minutes"])
-            rec_time = dur_res["estimated_recovery_time"]
+        if dur_res.get("status") == "prediction":
+            rem_min = float(dur_res["remaining_duration_minutes"])
+            elapsed_obs = float(dur_res.get("elapsed_congestion_minutes", elapsed_minutes))
+            rec_time = dur_res.get("estimated_recovery_time")
             c1, c2 = st.columns(2)
-            c1.metric("Estimasi sisa durasi", f"{rem_min:.0f} menit", f"Sudah berlangsung {elapsed_minutes} mnt")
+            c1.metric(
+                "Estimasi sisa durasi",
+                f"{rem_min:.0f} menit",
+                f"Sudah berlangsung {elapsed_obs:.0f} mnt",
+            )
             c2.metric(
                 "Perkiraan waktu pulih",
-                rec_time.strftime("%H:%M WIB") if rec_time is not None else "-",
-                "Ambang pulih ? 0,85",
+                pd.Timestamp(rec_time).strftime("%H:%M WIB") if rec_time is not None else "-",
+                "Ambang pulih >= 0,85",
             )
+        elif dur_res.get("status") == "no_congestion":
+            st.info("Lalu lintas berada di atas ambang kemacetan; tidak ada sisa durasi macet.")
         else:
             st.warning(dur_res.get("message", "Episode simulasi belum memenuhi syarat inferensi."))
